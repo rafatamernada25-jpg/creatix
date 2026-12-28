@@ -1,0 +1,13 @@
+/* CreatiX – couche visuelle commune (chargée en dernier) */
+:root{--mint:#B7E4C7;--bg:#EEF4F1}
+body{background:radial-gradient(900px 420px at 85% -10%,#d5ecdf 0,transparent 70%),var(--bg);background-attachment:fixed}
+.sidebar{background:linear-gradient(175deg,#092328,#0d3b39 65%,#12544F);color:#fff;border:0}
+.sidebar .logo,.sidebar .logo-word,.sidebar strong{color:#fff}
+.sidebar small,.sidebar label,.sidebar .sb-group{color:#9fc4b6}
+.sidebar .sb-link{color:#d7e9e2}
+.sidebar .sb-link:hover{background:rgba(255,255,255,.08);color:#fff}
+.sidebar .sb-link.active{background:var(--mint);color:var(--n);box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.sidebar .sb-workspace,.sidebar .sb-role-box{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.12)}
+.topbar{background:rgba(255,255,255,.82);backdrop-filter:blur(12px)}
+.panel{border-color:transparent;box-shadow:0 1px 0 var(--line),0 18px 40px -24px rgba(9,35,40,.28)}
+:focus-visible{outline:3px solid var(--vivid);outline-offset:2px}

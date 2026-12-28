@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CreatiX – Log in</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap">
+  <link rel="icon" href="assets/logo_creatix.jpeg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="auth.css">
+  <script src="creatix.js" defer></script>
+  <link rel="stylesheet" href="theme.css">
+</head>
+<body data-standalone="true">
+
+<!-- Symbole X exact d'origine (4 chevrons imbriqués) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="fx-x" viewBox="226 210 726 728">
+    <path fill="currentColor" d="M280 210H400L588 399L703 286L763 346L588 520ZM952 264V384L763 574L876 688L816 748L641 574ZM589 628L899 938H779L589 748L475 861L415 801ZM226 764V884L535 574L360 402L300 461L414 574Z"/>
+  </symbol>
+</svg>
+
+<div class="cx-auth" id="authPage" data-role="agency">
+
+  <!-- ARRIÈRE-PLAN ANIMÉ PLEIN ÉCRAN -->
+  <div class="cx-bg" aria-hidden="true">
+    <div class="cx-grid"></div>
+    <div class="cx-glow" id="cxGlow"></div>
+    <div class="cx-orbit"></div>
+
+    <!-- X géant en filigrane dont les 4 chevrons encadrent la carte centrale -->
+    <svg class="cx-bg-x" id="authStage" viewBox="226 210 726 728">
+      <path class="xp xp1" d="M280 210H400L588 399L703 286L763 346L588 520Z"/>
+      <path class="xp xp2" d="M952 264V384L763 574L876 688L816 748L641 574Z"/>
+      <path class="xp xp3" d="M589 628L899 938H779L589 748L475 861L415 801Z"/>
+      <path class="xp xp4" d="M226 764V884L535 574L360 402L300 461L414 574Z"/>
+    </svg>
+  </div>
+
+  <!-- BARRE SUPÉRIEURE FLOTTANTE -->
+  <header class="cx-top">
+    <a class="logo" href="index.html" aria-label="CreatiX">
+      <span class="logo-word">CREATI</span><svg class="logo-x" viewBox="226 210 726 728" aria-hidden="true"><use href="#fx-x"/></svg>
+    </a>
+
+    <div class="cx-top-actions">
+      <button class="lang" type="button">العربية</button>
+    </div>
+  </header>
+
+  <!-- PORTAIL CENTRAL -->
+  <main class="cx-center">
+    <div class="cx-card" id="cxCard">
+
+      <!-- Indicateur de progression en 4 étapes (les 4 voies de CreatiX) -->
+      <div class="cx-steps-bar" aria-hidden="true">
+        <span id="st1"></span>
+        <span id="st2"></span>
+        <span id="st3"></span>
+        <span id="st4"></span>
+      </div>
+
+      <div class="cx-card-head">
+        <div class="cx-role-pill">
+          <span class="cx-pulse-dot"></span>
+          <span id="roleTag" data-i18n="au.agTag">Agency Workspace</span>
+        </div>
+        <h1 id="title" data-i18n="a.login">Log in</h1>
+        <p id="sub" data-i18n="a.loginp">Welcome back. Enter your details.</p>
+      </div>
+
+      <!-- Sélecteur Agency / Client -->
+      <div class="au-seg" role="group" aria-label="Account type">
+        <span class="au-seg-thumb" aria-hidden="true"></span>
+        <button type="button" id="r-agency" aria-pressed="true" data-i18n="a.agency">Agency</button>
+        <button type="button" id="r-client" aria-pressed="false" data-i18n="a.client">Client</button>
+      </div>
+
+      <form id="f" novalidate>
+        <div id="signup-only" class="signup-fields" hidden>
+          <div class="field">
+            <label for="name" data-i18n="a.name">Full name</label>
+            <input id="name" autocomplete="name" placeholder="Sara Mansour">
+          </div>
+          <div class="field" id="org-wrap">
+            <label for="org" data-i18n="a.org">Agency name</label>
+            <input id="org" placeholder="Studio Nova">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="email" data-i18n="a.email">Email</label>
+          <input id="email" type="email" autocomplete="email" placeholder="you@agency.com">
+        </div>
+
+        <div class="field">
+          <label for="pass" data-i18n="a.pass">Password</label>
+          <div class="pass-wrap">
+            <input id="pass" type="password" autocomplete="current-password" placeholder="••••••••">
+            <button type="button" class="eye-btn" id="togglePass" aria-label="Show password">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <p class="msg" id="msg" role="alert"></p>
+
+        <button class="btn primary block submit-btn" id="go" type="submit" data-i18n="a.btnlogin">Log in</button>
+      </form>
+
+      <div id="guest" class="guest-wrap" hidden>
+        <div class="or"><span data-i18n="a.or">or</span></div>
+        <a class="btn block guest-btn" href="#" data-i18n="a.link">Continue without an account</a>
+      </div>
+
+      <p class="switch-line">
+        <span id="sw-q" data-i18n="a.noacc">No account yet?</span>
+        <a href="#" id="sw" data-i18n="a.toSignup">Create one</a>
+      </p>
+    </div>
+
+    <p class="cx-bottom-slogan">ONE PLATFORM. ENDLESS POSSIBILITIES</p>
+  </main>
+</div>
+
+<script>
+window.addEventListener("DOMContentLoaded",function(){
+  let mode=new URLSearchParams(location.search).get("mode")==="signup"?"signup":"login";
+  let role="agency";
+  const $=id=>document.getElementById(id);
+  const set=(e,k)=>{ if(e) e.dataset.i18n=k; };
+
+  /* Halo lumineux subtil qui suit la souris sur le fond */
+  const page=$("authPage"), glow=$("cxGlow");
+  if(page && glow && !matchMedia("(prefers-reduced-motion: reduce)").matches){
+    page.addEventListener("pointermove",function(e){
+      const r=page.getBoundingClientRect();
+      glow.style.setProperty("--mx",(e.clientX-r.left)+"px");
+      glow.style.setProperty("--my",(e.clientY-r.top)+"px");
+    });
+  }
+
+  /* Allume les 4 segments & les 4 chevrons du X selon le remplissage */
+  function syncProgress(){
+    const st=$("authStage");
+    const emailOk=/^\S+@\S+\.\S+$/.test($("email").value);
+    const passHalf=$("pass").value.length>=4;
+    const passOk=$("pass").value.length>=8;
+    const step1=mode==="login" ? ($("email").value.length>0) : ($("name").value.trim().length>=2);
+
+    const states=[step1||$("email").value.length>0, emailOk, passHalf, passOk];
+    states.forEach((active,i)=>{
+      const idx=i+1;
+      if(st) st.classList.toggle("lit-"+idx, active);
+      const bar=$("st"+idx);
+      if(bar) bar.classList.toggle("on", active);
+    });
+  }
+
+  function render(){
+    const s=mode==="signup";
+    page.dataset.role=role;
+    page.dataset.mode=mode;
+
+    set($("roleTag"),role==="agency"?"au.agTag":"au.clTag");
+    set($("title"),s?"a.signup":"a.login");
+    set($("sub"),s?"a.signupp":"a.loginp");
+    set($("go"),s?"a.btnsignup":"a.btnlogin");
+    set($("sw-q"),s?"a.haveacc":"a.noacc");
+    set($("sw"),s?"a.toLogin":"a.toSignup");
+
+    $("signup-only").hidden=!s;
+    $("org-wrap").hidden=role!=="agency";
+    $("guest").hidden=role!=="client";
+    $("pass").autocomplete=s?"new-password":"current-password";
+
+    $("r-agency").setAttribute("aria-pressed",String(role==="agency"));
+    $("r-client").setAttribute("aria-pressed",String(role==="client"));
+
+    $("msg").textContent="";
+    $("cxCard").classList.remove("is-ready");
+    $("authStage").classList.remove("verified");
+
+    if(typeof setLang==="function"){
+      setLang(document.documentElement.lang||"en");
+    }
+    syncProgress();
+  }
+
+  $("r-agency").onclick=()=>{role="agency";render()};
+  $("r-client").onclick=()=>{role="client";render()};
+  $("sw").onclick=e=>{e.preventDefault();mode=mode==="login"?"signup":"login";render()};
+
+  $("togglePass").onclick=()=>{
+    const p=$("pass");
+    const show=p.type==="password";
+    p.type=show?"text":"password";
+    $("togglePass").classList.toggle("active",show);
+  };
+
+  ["name","org","email","pass"].forEach(id=>{
+    const el=$(id);
+    if(el) el.addEventListener("input",syncProgress);
+  });
+
+  $("f").onsubmit=e=>{
+    e.preventDefault();
+    const ok=/^\S+@\S+\.\S+$/.test($("email").value)&&$("pass").value.length>=8;
+    const l=document.documentElement.lang||"en";
+    $("msg").style.color=ok?"#2A835F":"#d64545";
+    if(typeof T!=="undefined" && T[l]){
+      $("msg").textContent=T[l][ok?"a.ok":"a.err"];
+    }else{
+      $("msg").textContent=ok?"Looks good.":"Enter a valid email and a password of at least 8 characters.";
+    }
+    if(ok){
+      const pl=+new URLSearchParams(location.search).get("plan");
+      try{if(pl>=1&&pl<=4)localStorage.setItem("cx-plan",pl);localStorage.setItem("cx-user",'"salma"')}catch(x){}
+      setTimeout(()=>location.href="dashboard.html",1600);
+      $("cxCard").classList.add("is-ready");
+      $("authStage").classList.add("lit-1","lit-2","lit-3","lit-4","verified");
+      [1,2,3,4].forEach(n=>$("st"+n).classList.add("on"));
+    }
+  };
+
+  const pn=+new URLSearchParams(location.search).get("plan"),pnames=["Briefing","Basic plan","Client interface","Full plan"];
+  if(pn>=1&&pn<=4)$("sub").insertAdjacentHTML("afterend",`<p style="margin:6px 0 0;font-weight:700;color:#B7E4C7">Plan ${pn} · ${pnames[pn-1]}</p>`);
+  const hash=async p=>{try{return[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("creatix:"+p)))].map(b=>b.toString(16).padStart(2,"0")).join("")}catch(e){return"x:"+btoa(unescape(encodeURIComponent(p)))}};
+  const rd=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+  $("f").onsubmit=async e=>{e.preventDefault();const msg=$("msg"),em=$("email").value.trim().toLowerCase(),pw=$("pass").value,signup=!$("signup-only").hidden,acc=rd("cx-accounts",{});
+    const bad=t=>{msg.style.color="#d64545";msg.textContent=t};
+    if(!/^\S+@\S+\.\S+$/.test(em)||pw.length<8)return bad("Enter a valid email and a password of at least 8 characters.");
+    const h=await hash(pw);
+    if(signup){if(acc[em])return bad("This email already has an account. Log in instead.");
+      if(!$("name").value.trim())return bad("Enter your name.");
+      const p=+new URLSearchParams(location.search).get("plan");acc[em]={name:$("name").value.trim(),agency:($("org").value||"").trim(),hash:h,role:"Owner",plan:p>=1&&p<=4?p:1,isDemo:em==="demo@creatix.com"};}
+    else if(!acc[em]||acc[em].hash!==h)return bad("Wrong email or password.");
+    try{localStorage.setItem("cx-accounts",JSON.stringify(acc));localStorage.setItem("cx-session",JSON.stringify(em))}catch(x){return bad("Your browser blocks saving. Allow site data and try again.")}
+    msg.style.color="#2A835F";msg.textContent=signup?"Account created.":"Welcome back.";
+    $("cxCard").classList.add("is-ready");$("authStage").classList.add("lit-1","lit-2","lit-3","lit-4","verified");[1,2,3,4].forEach(n=>$("st"+n).classList.add("on"));
+    setTimeout(()=>location.href=acc[em].role=="Client"?"client.html":"dashboard.html",1200)};
+  render();
+});
+</script>
+</body>
+</html>

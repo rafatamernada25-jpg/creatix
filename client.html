@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CreatiX – Client Portal</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="app.css"><link rel="stylesheet" href="compat.css"><link rel="stylesheet" href="polish.css">
+<style>
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button{border:0;border-bottom:3px solid transparent;background:none;padding:18px 8px 14px;font-weight:500;font-size:13.5px}.nav .end{margin-inline-start:auto;flex-wrap:nowrap}#notifLbl{display:none}#notifBtn{font-size:16px;padding:6px 11px}
+.tabs button[aria-selected=true]{border-color:var(--go);font-weight:700}
+.cf label{display:block;font-size:12.5px;color:var(--mute);margin-bottom:10px}
+.cf input,.cf textarea,.cf select{display:block;width:100%;padding:9px;border:1px solid var(--line);border-radius:9px;background:#fff;font:inherit}
+.big{font-size:30px;font-weight:700;color:var(--deep);display:block}
+.lockbox{text-align:center;padding:30px;background:#fff;border:1px solid var(--line);border-radius:14px}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:14px 0}
+.step{border:1px solid var(--line);border-radius:12px;padding:12px;background:#f7faf8}
+.step.done{border-color:var(--go);background:#eaf6ef}
+.nbox{position:relative}.nbadge{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;margin-inline-start:6px;border-radius:99px;background:#c5412b;color:#fff;font-size:11px;font-weight:700}
+.npanel{position:absolute;inset-inline-end:0;top:calc(100% + 8px);width:320px;max-width:86vw;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 28px 50px -22px rgba(9,35,40,.55);padding:8px;z-index:30;animation:pop .18s var(--ease)}
+.npanel h3{margin:0;padding:8px 10px 6px;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.nitem{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:start;background:none;border:0;border-radius:11px;padding:9px 10px;transition:background .15s}.nitem:hover{background:#e9f5ee}
+.nitem .ic{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#e9f5ee}.nitem.new .ic{background:var(--go)}
+.nitem b{display:block;font-size:13px}.nitem small{display:block;color:var(--mute);font-size:12px}.nempty{padding:14px 10px;color:var(--mute)}
+.nfoot{border-top:1px solid var(--line);margin-top:6px;padding:8px 6px 2px}
+@media print{header,.no-print,.cx-ai-box{display:none!important}}
+</style></head><body>
+<header><div class="nav">
+  <a class="brand" href="client.html">CREATI<svg viewBox="226 210 726 728" aria-label="X"><path fill="currentColor" d="M280 210H400L588 399L703 286L763 346L588 520ZM952 264V384L763 574L876 688L816 748L641 574ZM589 628L899 938H779L589 748L475 861L415 801ZM226 764V884L535 574L360 402L300 461L414 574Z"/></svg></a>
+  <nav class="tabs" id="tabs" role="tablist"></nav>
+  <div class="end">
+    <div class="nbox no-print"><button class="ctl" id="notifBtn" type="button" title="Notifications" aria-haspopup="true" aria-expanded="false" aria-label="Notifications"><span aria-hidden="true">🔔</span> <span id="notifLbl">Notifications</span><span class="nbadge" id="nCount" hidden></span></button><div class="npanel" id="nPanel" hidden></div></div>
+    <button class="ctl no-print" id="langBtn" type="button">AR</button>
+    <span id="who"></span>
+    <button class="ctl no-print" id="out" type="button">Log out</button>
+  </div>
+</div></header>
+<main>
+  <h1 id="title"></h1>
+  <p class="mute" id="sub"></p>
+  <div id="view"></div>
+</main>
+<script src="cxbook.js"></script><script src="notify.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const rd=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const acc=rd("cx-accounts",{}),em=rd("cx-session","");
+const params=new URLSearchParams(location.search);
+const isGuest=params.get("guest")==="1";
+const isPreview=params.has("preview");
+let me=acc[em];
+
+// Strict client isolation: clients only see client.html, never agency pages.
+if(!me && !isGuest){location.replace("login.html");return;}
+if(me && me.role!=="Client" && !isPreview){location.replace("dashboard.html");return;}
+
+let lang=localStorage.getItem("cx-lang")==="ar"?"ar":"en";
+const applyLang=()=>{
+  document.documentElement.lang=lang;
+  document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  $("langBtn").textContent=lang==="ar"?"EN":"AR";
+};
+applyLang();
+const T=(en,ar)=>lang==="ar"?ar:en;
+
+me=me||{name:"Guest",role:"Client",brand:"Nile Threads",owner:"demo-pulse"};
+const owner=acc[me.owner]||acc[em]||{};
+const plan=isPreview&&me.role!=="Client"?4:(owner.plan||1);
+const planNames=["","Briefing (Plan 1)","Basic Plan (Plan 2)","Client Portal (Plan 3)","Full Plan (Plan 4)"];
+const agency=owner.agency||"Pulse Social",agencyEmail=me.owner||"";
+const brand=me.brand||"Nile Threads";
+window.CX_CLIENT={brand,agency,plan,planName:planNames[plan]||"Plan 1"};
+
+$("who").innerHTML=`<b>${esc(brand)}</b> · ${esc(planNames[plan]||"")}`;
+$("title").textContent=brand;
+$("sub").textContent=T(
+  `Client Portal · Workspace with ${agency}. Only your project data is shown here.`,
+  `بوابة العميل · مساحة العمل مع ${agency}. يظهر هنا مشروعك فقط.`
+);
+$("out").onclick=()=>{wr("cx-session","");location.href="login.html"};
+$("langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";localStorage.setItem("cx-lang",lang);applyLang();renderTab(currentTab);nDraw(false);};
+
+const tabs=[
+  ["home","Overview","نظرة عامة",1],
+  ["meet","Meeting","الاجتماع",1],
+  ["quotes","Proposals","العروض",1],
+  ["time","Delivery calendar","جدول التسليم",3],
+  ["plan","Plan & approval","الخطة والاعتماد",4],
+  ["contact","Messages","الرسائل",3],
+  ["how","How it works","كيف يعمل",1]
+];
+let currentTab="home";
+
+function lockHtml(label,reqPlan,contactEmail){
+  return `<div class="lockbox">
+    <h3>🔒 ${esc(T("Included in ","متاح في "))}${esc(planNames[reqPlan])}</h3>
+    <p class="mute">${esc(T(
+      `Your agency is currently on ${planNames[plan]}. ${label} unlocks automatically when your agency upgrades.`,
+      `وكالتك حالياً على ${planNames[plan]}. يتم تفعيل ${label} تلقائياً عند ترقية الباقة.`
+    ))}</p>
+    <a class="btn ghost" href="mailto:${esc(contactEmail||"hello@creatix.app")}?subject=${encodeURIComponent("Plan upgrade request - "+brand)}">${esc(T("Contact agency","تواصل مع الوكالة"))}</a>
+  </div>`;
+}
+
+function renderTab(tab){
+  currentTab=tab;
+  const tabDef=tabs.find(t=>t[0]===tab)||tabs[0];
+  $("tabs").innerHTML=tabs.map(([id,en,ar,req])=>{
+    const locked=req>plan;
+    return `<button type="button" role="tab" aria-selected="${id===tab}" data-t="${id}">${esc(T(en,ar))}${locked?' 🔒':''}</button>`;
+  }).join("");
+  $("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>renderTab(b.dataset.t));
+
+  const view=$("view");
+  const reqPlan=tabDef[3];
+  if(reqPlan>plan){
+    view.innerHTML=lockHtml(T(tabDef[1],tabDef[2]),reqPlan,owner.email);
+    return;
+  }
+
+  const bkStored=rd(CXB.keyFor(agencyEmail,acc)("cx-bookings"),[]),myMeets=(Array.isArray(bkStored)?bkStored:[]).filter(b=>b.status!="request"&&b.date&&b.date>=new Date().toLocaleDateString("sv")&&((b.email||"").toLowerCase()==em||b.client===brand)).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
+  const meetList=()=>myMeets.length?myMeets.map(b=>`<p><b>${esc(b.date)} · ${esc(b.slot)}</b> <span class="mute">${esc(T("Cairo time","بتوقيت القاهرة"))}${b.hostName?" · "+esc(b.hostName):""}</span><br><a class="btn primary" href="${esc(CXB.joinUrl(b.id,agencyEmail))}">${esc(T("Open meeting page","فتح صفحة الاجتماع"))}</a> <button type="button" class="btn ghost" data-ics="${esc(b.id)}">${esc(T("Add to calendar","أضف إلى التقويم"))}</button></p>`).join(""):`<p class="mute">${esc(T("No meeting booked yet.","لا يوجد اجتماع محجوز بعد."))}</p>`;
+  const wireIcs=()=>view.querySelectorAll("[data-ics]").forEach(x=>x.onclick=()=>{const b=myMeets.find(m=>m.id==x.dataset.ics);if(b)CXB.download("meeting.ics",CXB.ics(b,agency,agencyEmail))});
+  const requests=rd("cx-client-requests",[]);
+
+  if(tab==="home"){
+    const steps=[
+      [T("1. Intake","1. الطلب"),true],
+      [T("2. Meeting","2. الاجتماع"),true],
+      [T("3. Brief","3. الملخص"),plan>=1],
+      [T("4. Portal","4. البوابة"),plan>=3],
+      [T("5. Approval","5. الاعتماد"),plan>=4]
+    ];
+    view.innerHTML=`
+      <section class="panel">
+        <h2>${esc(T("Next step","الخطوة التالية"))}</h2>
+        <p>${esc(T(
+          plan>=4?"Review and approve the marketing plan in Plan & approval.":plan>=3?"Track deliverables on the Delivery calendar or send a message.":"Book your kick-off meeting and follow your project here.",
+          plan>=4?"راجع واعتمد الخطة التسويقية في تبويب الخطة والاعتماد.":plan>=3?"تابع التسليمات في جدول التسليم أو أرسل رسالة.":"احجز اجتماع الانطلاق وتابع مشروعك من هنا."
+        ))}</p>
+        <div class="steps">${steps.map(([lbl,ok])=>`<div class="step ${ok?"done":""}"><b>${esc(lbl)}</b></div>`).join("")}</div>
+      </section>
+      ${plan>=3?`<section class="panel"><h2>${esc(T("Your next meeting","اجتماعك القادم"))}</h2>${meetList()}<p class="mute">${esc(T("We remind you 24 hours and 1 hour before.","سنذكّرك قبل الموعد بـ 24 ساعة وبساعة."))}</p></section>`:""}
+      <div class="row2">
+        <section class="panel"><span class="big">${esc(planNames[plan])}</span><span class="mute">${esc(T("Active plan","الباقة الحالية"))}</span></section>
+        <section class="panel"><span class="big">${requests.filter(r=>r.brand===brand).length}</span><span class="mute">${esc(T("Requests sent","الطلبات المرسلة"))}</span></section>
+      </div>`;
+    wireIcs();
+  } else if(tab==="meet"&&plan>=3){
+    view.innerHTML=`<section class="panel"><h2>${esc(T("Your meetings","اجتماعاتك"))}</h2>${meetList()}</section>
+    <section class="panel"><h2>${esc(T("Book a meeting","احجز اجتماعًا"))}</h2><p class="mute">${esc(T("Choose a day and time that suits you. You get a meeting link and reminders.","اختر اليوم والوقت المناسبين. ستحصل على رابط الاجتماع وتذكيرات."))}</p><a class="btn primary" href="booking.html?guest=1&a=${encodeURIComponent(agencyEmail)}">${esc(T("Book a meeting","احجز اجتماعًا"))}</a></section>`;
+    wireIcs();
+  } else if(tab==="meet"){
+    view.innerHTML=`<section class="panel cf">
+      <h2>${esc(T("Request a meeting","طلب اجتماع"))}</h2>
+      <label>${esc(T("Preferred date & time","الموعد المفضل"))}<input id="mSlot" type="datetime-local"></label>
+      <label>${esc(T("Topic","الموضوع"))}<input id="mTopic" placeholder="${esc(T("Launch review, creative check...","مراجعة الإطلاق..."))}" ></label>
+      <label><input type="checkbox" id="mConsent" checked> ${esc(T("I consent to meeting recording for minutes.","أوافق على تسجيل الاجتماع لكتابة المحضر."))}</label>
+      <button type="button" class="btn primary" id="sendMeet">${esc(T("Send meeting request","إرسال طلب الاجتماع"))}</button>
+      <span id="meetStatus" class="mute"></span>
+    </section>`;
+    $("sendMeet").onclick=()=>{
+      const list=rd("cx-client-requests",[]);
+      list.push({type:"meeting",brand,agency,slot:$("mSlot").value,topic:$("mTopic").value,consent:!!$("mConsent").checked,at:new Date().toISOString()});
+      wr("cx-client-requests",list);
+      $("meetStatus").textContent=T("Sent to agency queue.","تم الإرسال إلى قائمة طلبات الوكالة.");
+    };
+  } else if(tab==="quotes"){
+    const quote=rd("cx-client-quote-"+brand,null);
+    view.innerHTML=`<section class="panel">
+      <h2>${esc(T("Proposals & Quotes","العروض والأسعار"))}</h2>
+      ${quote?`<p><b>${esc(quote.title||"Proposal")}</b> — ${esc(quote.total||"")}</p><p class="mute">${esc(quote.terms||"")}</p>`:`<p class="mute">${esc(T("No published proposal yet for your workspace.","لا يوجد عرض منشور بعد لمساحة عملك."))}</p>`}
+    </section>`;
+  } else if(tab==="time"){
+    const items=rd("cx-client-timeline-"+brand,[]);
+    view.innerHTML=`<section class="panel">
+      <h2>${esc(T("Delivery calendar","جدول التسليم"))}</h2>
+      ${items.length?items.map(i=>`<p><b>${esc(i.name)}</b> — <span class="mute">${esc(i.due||"")}</span></p>`).join(""):`<p class="mute">${esc(T("No delivery milestones published yet.","لم يتم نشر مراحل تسليم بعد."))}</p>`}
+    </section>`;
+  } else if(tab==="plan"){
+    const planState=rd("cx-client-plan-"+brand,{status:"Pending review",comment:""});
+    view.innerHTML=`<section class="panel cf">
+      <h2>${esc(T("Plan & approval","الخطة والاعتماد"))}</h2>
+      <p>${esc(T("Status: ","الحالة: "))}<b>${esc(planState.status)}</b></p>
+      <label>${esc(T("Comment or adjustment request","تعليق أو طلب تعديل"))}<textarea id="pComment" rows="3">${esc(planState.comment)}</textarea></label>
+      <button type="button" class="btn primary" id="pApprove">${esc(T("Approve plan","اعتماد الخطة"))}</button>
+      <button type="button" class="btn ghost" id="pCommentBtn">${esc(T("Send comment","إرسال تعليق"))}</button>
+      <span id="pStatus" class="mute"></span>
+    </section>`;
+    $("pApprove").onclick=()=>{
+      wr("cx-client-plan-"+brand,{status:"Approved",comment:$("pComment").value});
+      $("pStatus").textContent=T("Plan approved.","تم اعتماد الخطة.");
+    };
+    $("pCommentBtn").onclick=()=>{
+      wr("cx-client-plan-"+brand,{status:"Changes requested",comment:$("pComment").value});
+      $("pStatus").textContent=T("Comment saved.","تم حفظ التعليق.");
+    };
+  } else if(tab==="contact"){
+    view.innerHTML=`<section class="panel cf">
+      <h2>${esc(T("Messages","الرسائل"))}</h2>
+      <label>${esc(T("Message to your agency","رسالة إلى وكالتك"))}<textarea id="cMsg" rows="4"></textarea></label>
+      <button type="button" class="btn primary" id="sendMsg">${esc(T("Send message","إرسال الرسالة"))}</button>
+      <span id="msgStatus" class="mute"></span>
+    </section>`;
+    $("sendMsg").onclick=()=>{
+      const list=rd("cx-client-requests",[]);
+      list.push({type:"message",brand,agency,body:$("cMsg").value,at:new Date().toISOString()});
+      wr("cx-client-requests",list);
+      $("msgStatus").textContent=T("Message queued for agency.","تمت إضافة الرسالة لطلبات الوكالة.");
+    };
+  } else if(tab==="how"){
+    view.innerHTML=`<section class="panel">
+      <h2>${esc(T("How it works","كيف يعمل"))}</h2>
+      <p>${esc(T("1. You submit intake & book. 2. Your agency confirms questions & runs the meeting. 3. Brief, calendar, and remote approval unlock according to the agency plan. 4. AI only prepares drafts — humans confirm.","1. ترسل الطلب وتحجز. 2. تؤكد الوكالة الأسئلة وتعقد الاجتماع. 3. تُفتح المراحل حسب باقة الوكالة. 4. الذكاء الاصطناعي يجهز مسودات فقط."))}</p>
+    </section>`;
+  }
+}
+
+/* Notifications */
+const nSeenK="cx-client-seen-"+brand,nSeen=()=>rd(nSeenK,[]);
+function nItems(){const out=[],today=new Date().toLocaleDateString("sv"),bk=rd(CXB.keyFor(agencyEmail,acc)("cx-bookings"),[]);
+  if(plan>=3)(Array.isArray(bk)?bk:[]).filter(b=>b.status!="request"&&b.date&&b.date>=today&&((b.email||"").toLowerCase()==em||b.client===brand)).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start)).slice(0,3).forEach(b=>out.push({id:"m"+b.id,ic:"📅",t:T("Upcoming meeting","اجتماع قادم"),d:b.date+" · "+b.slot,href:CXB.joinUrl(b.id,agencyEmail)}));
+  const q=rd("cx-client-quote-"+brand,null);if(q)out.push({id:"q"+(q.title||"")+(q.total||""),ic:"💼",t:T("A proposal is ready","عرض جاهز"),d:(q.title||"")+(q.total?" · "+q.total:""),tab:"quotes"});
+  if(plan>=3){const n=rd("cx-client-timeline-"+brand,[]).length;if(n)out.push({id:"t"+n,ic:"🗓️",t:T("Delivery calendar updated","تم تحديث جدول التسليم"),d:T(n+" milestones published",n+" مراحل منشورة"),tab:"time"})}
+  if(plan>=4&&((rd("cx-ai",{})[brand]||{}).full)&&rd("cx-client-plan-"+brand,{status:"Pending review"}).status=="Pending review")out.push({id:"p"+brand,ic:"✅",t:T("Your plan needs your approval","خطتك بانتظار اعتمادك"),d:T("Open Plan & approval","افتح الخطة والاعتماد"),tab:"plan"});
+  return out}
+function nDraw(open){const L=nItems(),seen=nSeen(),fresh=L.filter(x=>!seen.includes(x.id)).length,c=$("nCount");
+  c.hidden=!fresh;c.textContent=fresh;$("notifLbl").textContent=T("Notifications","الإشعارات");
+  if(open){const perm="Notification"in window?Notification.permission:"denied";
+   $("nPanel").innerHTML=`<h3>${esc(T("Notifications","الإشعارات"))}</h3>`+(L.length?L.map((x,i)=>`<button type="button" class="nitem ${seen.includes(x.id)?"":"new"}" data-i="${i}"><span class="ic">${x.ic}</span><span><b>${esc(x.t)}</b><small>${esc(x.d)}</small></span></button>`).join(""):`<p class="nempty">${esc(T("You are all caught up.","لا توجد إشعارات جديدة."))}</p>`)
+   +(perm==="default"?`<div class="nfoot"><button type="button" class="btn ghost sm" id="nPerm">${esc(T("Turn on browser notifications","تفعيل إشعارات المتصفح"))}</button></div>`:"");
+   $("nPanel").querySelectorAll(".nitem").forEach(b=>b.onclick=()=>{const x=L[b.dataset.i];$("nPanel").hidden=true;$("notifBtn").setAttribute("aria-expanded","false");if(x.tab)renderTab(x.tab);else if(x.href)location.href=x.href});
+   if($("nPerm"))$("nPerm").onclick=()=>{try{Notification.requestPermission().then(()=>nDraw(true))}catch(e){}};
+   wr(nSeenK,[...new Set([...seen,...L.map(x=>x.id)])]);setTimeout(()=>nDraw(false),0)}}
+$("notifBtn").onclick=e=>{e.stopPropagation();const p=$("nPanel"),o=p.hidden;p.hidden=!o;$("notifBtn").setAttribute("aria-expanded",o);if(o)nDraw(true)};
+document.addEventListener("click",e=>{if(!e.target.closest(".nbox")){$("nPanel").hidden=true;$("notifBtn").setAttribute("aria-expanded","false")}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("nPanel").hidden=true});
+renderTab("home");nDraw(false);
+})();
+</script></body></html>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CreatiX – Smart Meeting Room</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap"><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="compat.css"><link rel="stylesheet" href="polish.css"></head><body>
+<main><h1>Smart Meeting Room</h1>
+<style>.mb input,.mb select,.mb textarea{padding:9px;border:1px solid var(--line);border-radius:9px;font:inherit;background:#fff;color:var(--n);width:100%}.mb input[type=checkbox]{width:auto}
+.mb .panel{margin-bottom:14px}.mb h2{font-size:17px;margin:0 0 10px}.mb label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:10px}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.g label{margin:0}
+.tb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.q{border-inline-start:4px solid var(--line);padding:6px 12px;margin-bottom:12px;transition:border-color .25s,background .25s}.q.ok{border-color:var(--vivid);background:linear-gradient(90deg,#f1faf5,transparent)}.miss{background:#fdf0ee!important}
+.mlay{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:18px;align-items:start}
+.mside{position:sticky;top:82px;max-height:calc(100vh - 100px);display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 22px 44px -28px rgba(9,35,40,.4);overflow:hidden;animation:rise .55s var(--ease) .1s both}
+.mtabs{display:flex;gap:4px;padding:8px;background:linear-gradient(135deg,#092328,#12544F)}
+.mtab{flex:1;border:0;border-radius:10px;padding:9px 10px;background:transparent;color:#cfe6dc;font-weight:600;transition:background .2s,color .2s}.mtab:hover{background:rgba(255,255,255,.1)}.mtab[aria-selected=true]{background:#B7E4C7;color:#092328}
+.mpane{padding:14px;overflow:auto;flex:1}.mpane .panel{box-shadow:none;border:0;padding:0;margin:0;background:none;animation:none}
+.mpane .ai{background:none;border:0}.mpane .ai-live{grid-template-columns:1fr}.mpane .ai-tr{max-height:220px}
+.mpane .ai-h small{margin-inline-start:0;flex-basis:100%}
+.nt{display:flex;flex-direction:column;gap:10px;height:100%}.nt textarea{min-height:300px;resize:vertical;line-height:1.6}.nt small{color:var(--muted)}
+#saved{opacity:0;transition:opacity .3s;color:var(--vivid);font-weight:600}#saved.on{opacity:1}
+.rec-on{animation:pulse 1.4s infinite}@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(197,65,43,.5)}50%{box-shadow:0 0 0 8px rgba(197,65,43,0)}}
+@media(max-width:1100px){.mlay{grid-template-columns:1fr}.mside{position:static;max-height:none}}
+@media print{.sidebar,.topbar,.no-print,.mside{display:none!important}.app,.main-wrap,.content{display:block!important}}</style><div class="mb">
+<div class="mlay"><div class="mmain">
+<section class="panel" id="mhead"><div class="g"><label>Client<select id="cl"><option>Nile Thread</option></select></label><label>Meeting date<input id="date" type="date"></label><label>Who writes the answers?<input id="who"></label><label>Attendees<input id="att"></label></div><select id="sector" hidden><option>Fashion</option><option>F&amp;B</option><option>E-commerce</option><option>Beauty and wellness</option><option>Real estate</option><option>Health</option><option>Education</option><option>Technology</option><option>Other</option></select><input id="info" type="hidden"></section>
+<section class="panel"><h2>During the meeting</h2><div class="tb"><label style="margin:0"><input type="checkbox" id="ok"> Everyone agrees to be recorded</label><button class="btn dark" id="rec" type="button" disabled>Start recording</button><b id="time">00:00</b></div><audio id="player" controls hidden></audio> <a id="dl" download="meeting.webm" hidden>Download the recording</a><p id="err" role="alert"></p><div id="qs"></div>
+<div class="tb"><input id="nq" placeholder="Add a question" aria-label="New question" style="flex:1;width:auto"><button class="btn ghost" id="add" type="button">Add</button></div></section>
+<a class="btn primary" id="end" href="brief.html">End meeting: create brief and minutes</a></div>
+<aside class="mside no-print" aria-label="Meeting tools"><div class="mtabs" role="tablist"><button class="mtab" role="tab" id="tab-ai" aria-selected="true" aria-controls="pane-ai" type="button">✨ Live assistant</button><button class="mtab" role="tab" id="tab-nt" aria-selected="false" aria-controls="pane-nt" type="button">📝 My notes</button></div>
+<div class="mpane" id="pane-ai" role="tabpanel"></div>
+<div class="mpane" id="pane-nt" role="tabpanel" hidden><div class="nt"><label for="notes" style="margin:0"><b>My notes</b> <small>Private to the agency. Saved automatically.</small></label><textarea id="notes" placeholder="Write your own notes here…"></textarea><div class="tb"><button class="btn ghost sm" id="stamp" type="button">+ Add time</button><span id="saved" role="status">✓ Saved</span></div></div></div></aside></div></div>
+<script>(()=>{const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const base=[["What is the main goal of this campaign?","Objective"],["Who is your target audience?","Audience"],["What is the total budget?","Budget"],["How much is for ads and how much for agency fees?","Media split"],["When must it launch?","Deadline"],["What do you expect us to deliver?","Deliverables"],["Which accounts and files can you give us access to?","Access"]];
+const extra={Fashion:["When is your next collection and which pieces matter most?"],"F&B":["Which branches and delivery areas matter most?"],"E-commerce":["What is your average order value and best-selling product?"]};
+const all=load("cx-meet");let M,sec=0,timer,mr;const save=()=>put("cx-meet",all),fmt=s=>String(s/60|0).padStart(2,0)+":"+String(s%60).padStart(2,0);
+function pick(){const c=$("cl").value;M=all[c]??={sector:"Fashion",date:"",who:"Youssef",att:"",info:"",notes:"",qs:[]};all.last=c;if(!M.seeded){if(!M.qs.length)M.qs=[...base,...(extra[M.sector]||[]).map(q=>[q,""])].map(([q,f])=>({q,f,a:""}));M.seeded=1}for(const k of ["sector","date","who","att","info","notes"])$(k).value=M[k];draw();save()}
+function draw(){$("qs").innerHTML=M.qs.map((x,i)=>`<div class="q ${x.a?"ok":""}" data-i="${i}"><b>${esc(x.q)}</b> <small>${x.t?"answered at "+x.t:""}</small><textarea rows="2" aria-label="Answer: ${esc(x.q)}" placeholder="Write the client's answer">${esc(x.a)}</textarea><div class="tb"><label style="margin:0"><input type="checkbox" ${x.star?"checked":""}> Important</label><button class="btn ghost sm" type="button">Remove</button></div></div>`).join("")||"<p>No questions yet. Add your own below, or prepare them with the AI.</p>"}
+$("add").onclick=()=>{const q=$("nq").value.trim();if(q){M.qs.push({q,f:"",a:""});$("nq").value="";save();draw()}};
+document.querySelector(".mb").addEventListener("input",e=>{const d=e.target.closest(".q");if(d){const x=M.qs[d.dataset.i];if(e.target.type=="checkbox")x.star=e.target.checked;else{x.a=e.target.value;x.t||=sec?fmt(sec):"";d.classList.toggle("ok",!!x.a)}}else if(e.target.id in M)M[e.target.id]=e.target.value;save();if(e.target.id=="notes")flash()});
+$("qs").onclick=e=>{if(e.target.tagName=="BUTTON"){M.qs.splice(e.target.closest(".q").dataset.i,1);save();draw()}};
+let ft;const flash=()=>{$("saved").classList.add("on");clearTimeout(ft);ft=setTimeout(()=>$("saved").classList.remove("on"),1400)};
+$("stamp").onclick=()=>{const t=$("notes"),v=`[${$("time").textContent}] `,a=t.selectionStart??t.value.length;t.setRangeText((a&&t.value[a-1]!="\n"?"\n":"")+v,a,t.selectionEnd??a,"end");t.focus();M.notes=t.value;save();flash()};
+const tabs=[["tab-ai","pane-ai"],["tab-nt","pane-nt"]];tabs.forEach(([t,p])=>$(t).onclick=()=>tabs.forEach(([t2,p2])=>{$(t2).setAttribute("aria-selected",t2==t);$(p2).hidden=p2!=p}));
+$("ok").onchange=e=>{$("rec").disabled=!e.target.checked;if(!e.target.checked&&mr?.state=="recording")$("rec").click()};
+$("rec").onclick=async()=>{if(mr?.state=="recording"){mr.stop();clearInterval(timer);$("rec").textContent="Start recording";$("rec").classList.remove("rec-on");$("cl").disabled=false;return}
+try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),parts=[];mr=new MediaRecorder(st);mr.ondataavailable=e=>parts.push(e.data);mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());const u=URL.createObjectURL(new Blob(parts,{type:mr.mimeType}));$("player").src=$("dl").href=u;$("player").hidden=$("dl").hidden=false};mr.start();sec=0;timer=setInterval(()=>$("time").textContent=fmt(++sec),1000);$("rec").textContent="Stop recording";$("rec").classList.add("rec-on");$("cl").disabled=true;$("err").textContent=""}catch(e){$("err").textContent="Microphone not available. Allow it in the browser, or continue with written answers."}};
+$("end").onclick=e=>{if(mr?.state=="recording"||(!$("dl").hidden&&!$("end").dataset.sure)){e.preventDefault();$("err").textContent=mr.state=="recording"?"Stop the recording first.":"Download the recording now: it is lost when you leave. Press End again to continue.";if(mr.state!="recording")$("end").dataset.sure=1}};
+$("cl").onchange=pick;if(all.last)$("cl").value=all.last;pick()})();</script>
+</main>
+<script src="shell.js"></script>
+<script src="cxbook.js"></script>
+<script>(()=>{if(!window.CX||!window.CXB)return;const $=i=>document.getElementById(i),T=(e,a)=>CX.ar?a:e,esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const css=document.createElement("style");css.textContent=".bk{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-inline-start:5px solid var(--go)}.bk h2{margin:0 0 4px!important}.bk p{margin:0}.bk .tb{margin:0}.bk-i{padding:8px 0;border-top:1px solid var(--line);width:100%;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.bk-i:first-of-type{border:0}";document.head.appendChild(css);
+const card=document.createElement("section");card.className="panel bk";card.id="booked";$("mhead").before(card);
+function draw(){const c=$("cl").value,key=CXB.keyFor(CX.ownerEmail,CX.accounts)("cx-bookings");let all;try{all=JSON.parse(localStorage.getItem(key))}catch(e){}
+ if(!Array.isArray(all))all=CX.isDemo?[CXB.demoBooking()]:[];const today=new Date().toLocaleDateString("sv");
+ const L=all.filter(b=>b.client==c&&b.status!="request"&&b.date&&b.date>=today).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start)),R=all.filter(b=>b.client==c&&b.status=="request");
+ if(!L.length){card.innerHTML=`<div><h2>${T("Booked meeting","الاجتماع المحجوز")}</h2><p class="mute">${R.length?T("A meeting request is waiting to be confirmed.","هناك طلب اجتماع بانتظار التأكيد."):T("No meeting booked for "+esc(c)+" yet.","لا يوجد اجتماع محجوز لـ "+esc(c)+" بعد.")}</p></div><div class="tb"><a class="btn ghost" href="booking.html">${T("Open Client Requests","افتح طلبات العملاء")}</a></div>`;return}
+ const b=L[0];card.innerHTML=`<div><h2>✓ ${T("Meeting booked","تم حجز الاجتماع")}</h2><p><b>${esc(b.client)}</b> · <bdi>${esc(b.date)} · ${esc(b.slot)}</bdi> <span class="mute">(${T("Cairo time","بتوقيت القاهرة")})</span></p>${b.hostName?`<p class="mute">${T("Host","المسؤول")}: ${esc(b.hostName)}</p>`:""}</div><div class="tb"><a class="btn primary" href="${esc(CXB.joinUrl(b.id,CX.ownerEmail))}">${T("Join the meeting","انضم إلى الاجتماع")}</a><button class="btn ghost" type="button" id="bkIcs">${T("Add to calendar","أضف إلى التقويم")}</button></div>`
+  +(L.length>1?L.slice(1,3).map(x=>`<div class="bk-i"><span><bdi>${esc(x.date)} · ${esc(x.slot)}</bdi></span><a class="btn ghost sm" href="${esc(CXB.joinUrl(x.id,CX.ownerEmail))}">${T("Join","انضمام")}</a></div>`).join(""):"");
+ $("bkIcs").onclick=()=>CXB.download("meeting.ics",CXB.ics(b,(CX.accounts[CX.ownerEmail]||{}).agency||"Pulse Social",CX.ownerEmail))}
+document.addEventListener("cx-ready",draw);draw();$("cl").addEventListener("change",draw)})();</script>
+<script src="ai.js"></script>
+</body></html>

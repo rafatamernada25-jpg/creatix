@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CreatiX – Marketing details</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap"><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="compat.css"><link rel="stylesheet" href="polish.css"></head><body>
+<main class="mk"><a class="back" href="marketing.html">← Marketing</a><h1 id="h1">Marketing</h1>
+<style>
+.back{display:inline-block;margin-bottom:14px;color:var(--deep);font-weight:600;transition:transform .2s}.back:hover{transform:translateX(-4px)}[dir=rtl] .back:hover{transform:translateX(4px)}
+.mk input,.mk select,.mk textarea{padding:8px;border:1px solid var(--line);border-radius:9px;font:inherit;color:var(--n);background:#fff;width:100%}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}.bar input,.bar select{width:auto}
+.scroll{overflow-x:auto}.cal{display:grid;grid-template-columns:repeat(7,minmax(92px,1fr));gap:4px}.cal>b{font-size:12px;text-align:center}
+.day{min-height:92px;border:1px solid var(--line);border-radius:10px;padding:4px;background:#fff;cursor:pointer;font-size:12px;transition:transform .2s var(--ease),border-color .2s,box-shadow .2s;animation:rise .4s var(--ease) both}.day:hover{border-color:var(--vivid);transform:translateY(-2px);box-shadow:0 12px 20px -14px rgba(9,35,40,.5)}
+.post{display:block;width:100%;text-align:start;border:0;border-inline-start:4px solid var(--c);background:#eef6f1;border-radius:6px;margin-top:4px;padding:4px;font:inherit;cursor:pointer;color:var(--n);transition:transform .2s,background .2s}.post:hover{background:#dff0e6;transform:scale(1.02)}
+.sd{max-width:820px}.sd .t{font-size:20px;font-weight:700;border:0;border-bottom:2px solid var(--line);border-radius:0;padding:6px 0;background:transparent}.sd .t:focus{box-shadow:none!important;border-color:var(--go)!important}
+.sd textarea{min-height:280px;margin-top:14px;line-height:1.7;resize:vertical}
+#saved{opacity:0;transition:opacity .3s;color:var(--vivid);font-weight:600}#saved.on{opacity:1}
+dialog{border:0;border-radius:18px;padding:20px;width:min(420px,92vw);box-shadow:0 40px 80px -30px rgba(9,35,40,.6)}dialog[open]{animation:pop .22s var(--ease)}dialog::backdrop{background:rgba(9,35,40,.45);backdrop-filter:blur(3px)}dialog label{display:block;font-size:12.5px;margin-bottom:8px}
+@media print{.sidebar,.topbar,.no-print,.back{display:none!important}.app,.main-wrap,.content{display:block!important}*{-webkit-print-color-adjust:exact}}
+</style>
+<div class="bar no-print" style="justify-content:flex-start"><span class="mute">Client</span><select id="client" aria-label="Client"><option>Nile Thread</option></select></div>
+
+<section class="panel sd" id="vSec" hidden><input class="t" id="st" aria-label="Section title" placeholder="Title"><textarea id="sx" placeholder="Write here…"></textarea>
+<div class="bar" style="margin:14px 0 0"><button class="btn ghost sm no-print" id="rm" type="button">Remove this section</button><span id="saved" role="status">✓ Saved</span></div></section>
+
+<section class="panel" id="vCal" hidden><div class="bar"><h2>Content calendar</h2><div><button class="btn ghost sm no-print" id="prev" type="button" aria-label="Previous month">‹</button> <b id="month"></b> <button class="btn ghost sm no-print" id="next" type="button" aria-label="Next month">›</button></div>
+<div class="no-print"><select id="fCh" aria-label="Channel"><option value="">All channels</option></select> <button class="btn primary sm" id="addPost" type="button">Add content</button></div></div>
+<p id="sum"></p><div class="scroll"><div class="cal" id="cal"></div></div><p class="no-print" style="font-size:12.5px">Click a day to add content, or a card to edit it.</p></section>
+
+<div id="aiHost" hidden></div>
+
+<dialog id="dlg"><form method="dialog" id="pf">
+<label>Title<input id="pt" required></label><label>Date<input id="pd" type="date" required></label>
+<label>Channel<select id="pc"></select></label><label>Format<select id="pm"><option>Reel</option><option>Post</option><option>Story</option><option>Carousel</option><option>Ad</option><option>Email</option></select></label>
+<label>Status<select id="ps"><option>Idea</option><option>In production</option><option>Client review</option><option>Approved</option><option>Published</option></select></label>
+<label>Owner<input id="po"></label><label>Caption and notes<textarea id="pn" rows="3"></textarea></label>
+<div class="bar"><button class="btn primary" value="save">Save</button><button class="btn ghost" id="del" type="button">Delete</button><button class="btn ghost" id="cancel" type="button">Cancel</button></div></form></dialog>
+<script src="mkt.js"></script>
+<script>
+(()=>{const $=i=>document.getElementById(i),{esc,chans}=MKT,S=new URLSearchParams(location.search).get("s")||"0";let D,y=2027,mo=0,cur=-1,idx=+S,ft;
+const mode=S=="cal"?"cal":S=="ai"?"ai":"sec";
+for(const c in chans){$("pc").add(new Option(c));$("fCh").add(new Option(c))}
+const flash=()=>{$("saved").classList.add("on");clearTimeout(ft);ft=setTimeout(()=>$("saved").classList.remove("on"),1300)};
+function cal(){const f=$("fCh").value,pre=`${y}-${String(mo+1).padStart(2,0)}-`,first=(new Date(y,mo,1).getDay()+1)%7,n=new Date(y,mo+1,0).getDate();
+$("month").textContent=new Date(y,mo).toLocaleString("en",{month:"long",year:"numeric"});
+let o=["Sat","Sun","Mon","Tue","Wed","Thu","Fri"].map(d=>`<b>${d}</b>`).join("")+"<span></span>".repeat(first);
+for(let d=1;d<=n;d++){const date=pre+String(d).padStart(2,0);o+=`<div class="day" style="animation-delay:${Math.min(d,31)*8}ms" data-d="${date}" tabindex="0">${d}${D.posts.map((p,i)=>p.d==date&&(!f||p.c==f)?`<button type="button" class="post" data-i="${i}" style="--c:${chans[p.c]}"><b>${esc(p.t)}</b><br>${p.c} ${p.m}<br><i>${p.s}</i></button>`:"").join("")}</div>`}
+$("cal").innerHTML=o;const m=D.posts.filter(p=>p.d.startsWith(pre));$("sum").textContent=`${m.length} items this month, ${m.filter(p=>p.s=="Client review").length} waiting for the client, ${m.filter(p=>p.s=="Published").length} published.`}
+function pick(){const c=$("client").value;MKT.setClient(c);D=MKT.data(c);
+ $("vSec").hidden=$("vCal").hidden=$("aiHost").hidden=true;
+ if(mode=="cal"){$("h1").textContent="Content calendar";$("vCal").hidden=false;cal()}
+ else if(mode=="ai"){$("h1").textContent="AI marketing plan";$("aiHost").hidden=false}
+ else{const s=D.secs[idx];if(!s){location.replace("marketing.html");return}$("h1").textContent=s[0]||"Section";$("vSec").hidden=false;$("st").value=s[0];$("sx").value=s[1]}}
+function open(i,date){cur=i;const p=D.posts[i]||{t:"",d:date||`${y}-${String(mo+1).padStart(2,0)}-01`,c:"Instagram",m:"Reel",s:"Idea",o:"",n:""};for(const k of "tdcmson")$("p"+k).value=p[k];$("del").hidden=i<0;$("dlg").showModal()}
+$("pf").onsubmit=()=>{const p={};for(const k of "tdcmson")p[k]=$("p"+k).value;cur<0?D.posts.push(p):D.posts[cur]=p;MKT.save();const[a,b]=p.d.split("-");y=+a;mo=b-1;cal()};
+$("del").onclick=()=>{D.posts.splice(cur,1);MKT.save();$("dlg").close();cal()};$("cancel").onclick=()=>$("dlg").close();
+$("cal").onclick=e=>{const p=e.target.closest(".post"),d=e.target.closest(".day");if(p)open(+p.dataset.i);else if(d)open(-1,d.dataset.d)};
+$("cal").onkeydown=e=>{if(e.key=="Enter"&&e.target.dataset.d)open(-1,e.target.dataset.d)};
+$("st").oninput=()=>{D.secs[idx][0]=$("st").value;$("h1").textContent=$("st").value||"Section";MKT.save();flash()};
+$("sx").oninput=()=>{D.secs[idx][1]=$("sx").value;MKT.save();flash()};
+$("rm").onclick=()=>{if(confirm("Remove this section?")){D.secs.splice(idx,1);MKT.save();location.href="marketing.html"}};
+$("fCh").onchange=cal;$("prev").onclick=()=>{if(--mo<0){mo=11;y--}cal()};$("next").onclick=()=>{if(++mo>11){mo=0;y++}cal()};$("addPost").onclick=()=>open(-1);
+$("client").onchange=()=>{if(mode=="sec"){location.href="marketing.html";return}pick()};
+const start=()=>{const c=MKT.client();if([...$("client").options].some(o=>o.value==c))$("client").value=c;pick()};
+document.addEventListener("cx-ready",start);start()})();
+</script>
+</main>
+<script src="shell.js"></script><script src="ai.js"></script>
+</body></html>

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CreatiX – Booking & Intake</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap"><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="compat.css"><link rel="stylesheet" href="polish.css">
+<style>
+.linkbox{word-break:break-all;background:#e9f5ee;border-radius:9px;padding:8px 12px;margin:10px 0;font-size:13px}
+.join{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.note{font-size:12.5px;color:var(--mute)}.hd{margin-bottom:22px}
+#msg{color:#a6381f;font-weight:600}
+.tab-btn[aria-pressed="true"]{background:var(--n);color:#fff}
+.lockn{background:#fff4d6;color:#7a5600;border-radius:10px;padding:10px 14px;margin:0 0 14px;font-size:13.5px}
+.sched{display:grid;grid-template-columns:minmax(280px,360px) 1fr;gap:20px;margin:6px 0 14px}@media(max-width:760px){.sched{grid-template-columns:1fr}}
+.cal{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff}
+.cal-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.cal-h button{border:0;background:#eef3f0;border-radius:8px;width:32px;height:32px;font-size:16px;cursor:pointer}
+.cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cal-g b{font-size:11px;color:var(--mute);padding:4px 0}
+.cal-d{border:0;border-radius:9px;padding:9px 0;background:#eaf6ef;font:inherit;cursor:pointer}.cal-d[disabled]{opacity:.3;background:none;cursor:default}.cal-d.sel{background:var(--n);color:#fff}.cal-d.today{outline:1px solid var(--go)}
+.slots{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.slot{border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 13px;cursor:pointer;font:inherit}.slot.sel{background:var(--n);color:#fff;border-color:var(--n)}.slot[disabled]{opacity:.4;text-decoration:line-through;cursor:default}
+.chosen{font-weight:700;color:var(--deep)}
+.days{display:flex;flex-wrap:wrap;gap:12px;margin:6px 0 10px}.days label{display:flex;gap:5px;align-items:center;font-size:13px}
+</style></head><body>
+<main>
+<div class="row hd"><h1>Booking &amp; Intake</h1><button class="btn alt" id="copyLink" type="button"></button></div>
+
+<section class="panel" id="bookPanel">
+ <div id="formWrap">
+  <div class="panel-head-row"><div><h2 id="hT"></h2><p class="mute" id="hP"></p></div>
+   <div class="tab-bar"><button type="button" class="tab-btn" id="tNew" aria-pressed="true"></button> <button type="button" class="tab-btn" id="tCur" aria-pressed="false"></button></div></div>
+  <p class="lockn" id="lockN" hidden></p>
+  <form id="intakeForm" class="stack-form">
+   <div class="two-mini">
+    <label><span id="lBrand"></span><input id="brandName" required list="known" autocomplete="organization"></label>
+    <label><span id="lContact"></span><input id="contactName" required autocomplete="name"></label>
+   </div>
+   <div class="two-mini">
+    <label><span id="lEmail"></span><input id="clientEmail" type="email" required autocomplete="email"></label>
+    <label id="phoneWrap"><span id="lPhone"></span><input id="clientPhone" type="tel" autocomplete="tel"></label>
+   </div>
+   <div class="two-mini" id="newOnly">
+    <label><span id="lSector"></span><select id="sector"></select></label>
+    <label><span id="lBudget"></span><input id="budget" type="number" min="0" inputmode="numeric"></label>
+   </div>
+   <label><span id="lTopic"></span><select id="topic"></select></label>
+   <label><span id="lNotes"></span><textarea id="intakeNotes" rows="4"></textarea></label>
+
+   <div id="schedBox">
+    <h3 id="sT" style="margin:6px 0 2px"></h3><p class="note" id="sTz"></p>
+    <label id="hostWrap"><span id="lHost"></span><select id="host"></select></label>
+    <div class="sched"><div class="cal" id="cal"></div><div><div class="chosen" id="chosen"></div><div class="slots" id="slots" role="group"></div></div></div>
+   </div>
+   <label id="preferWrap" hidden><span id="lPrefer"></span><input id="prefer" maxlength="120"></label>
+
+   <div class="editor-foot"><button type="submit" class="btn primary" id="go"></button> <span id="msg" role="alert"></span></div>
+  </form>
+  <datalist id="known"></datalist>
+ </div>
+ <div id="done" hidden></div>
+</section>
+
+<section class="panel" id="listPanel" hidden>
+ <h2 id="lstT"></h2>
+ <div class="table-wrap"><table class="cx-table"><thead><tr id="lstH"></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+
+<section class="panel" id="availPanel" hidden>
+ <h2 id="avT"></h2><p class="note" id="avP"></p>
+ <div class="days" id="avDays"></div>
+ <div class="two-mini"><label><span id="avSl"></span><input id="avS" type="time"></label><label><span id="avEl"></span><input id="avE" type="time"></label></div>
+ <div class="two-mini"><label><span id="avDl"></span><select id="avD"><option>30</option><option>45</option><option>60</option></select></label><label><span id="avNl"></span><input id="avN" type="number" min="0" max="72"></label></div>
+ <button class="btn primary" id="avSave" type="button"></button> <span class="note" id="avM" role="status"></span>
+</section>
+</main>
+<script src="shell.js"></script><script src="cxbook.js"></script><script src="ai.js"></script>
+<script>
+(()=>{const $=i=>document.getElementById(i),t=(e,a)=>CX.t(e,a),S=(i,e,a)=>{$(i).textContent=t(e,a)},
+esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const qs=new URLSearchParams(location.search),guest=qs.has("guest");
+const agency=(qs.get("a")||CX.ownerEmail||"").toLowerCase();
+const K=CXB.keyFor(agency,CX.accounts);
+/* Plans 3-4 = client interface: real scheduling, meeting link and reminders. Plans 1-2: meeting request only. */
+const plan=(CX.accounts[agency]||{}).plan||CX.plan||1,full=plan>=3;
+const agencyName=(CX.accounts[agency]||{}).agency||"Pulse Social";
+const demo=agency==="demo@creatix.com"||!!(CX.accounts[agency]||{}).isDemo;
+const team=CX.teamOf(agency,demo);
+const hostDef=()=>{const m=team.find(x=>x.email==CX.session),am=team.find(x=>x.role=="Account Manager");return((guest?(am||team[0]):(m||am||team[0]))||{}).email||""};
+const day=n=>new Date(Date.now()+n*864e5).toLocaleDateString("sv"),today=day(0);
+const GOALS=[["Awareness","الوعي بالعلامة"],["Demand generation","توليد الطلب"],["Converting intent","تحويل الاهتمام إلى شراء"],["Retention and advocacy","الاحتفاظ والتوصية"]];
+const SECTORS=[["Fashion","الأزياء"],["F&B","المطاعم والأغذية"],["E-commerce","التجارة الإلكترونية"],["Beauty and wellness","الجمال والعافية"],["Real estate","العقارات"],["Health","الصحة"],["Education","التعليم"],["Technology","التقنية"],["Other","أخرى"]];
+const TOPICS=[["Progress review","متابعة التقدم"],["New campaign","حملة جديدة"],["Change request","طلب تعديل"],["Other","أخرى"]];
+const DAYS=[["Sun","الأحد"],["Mon","الإثنين"],["Tue","الثلاثاء"],["Wed","الأربعاء"],["Thu","الخميس"],["Fri","الجمعة"],["Sat","السبت"]];
+const loadB=()=>{const v=get(K("cx-bookings"),null);return Array.isArray(v)?v:(demo?[CXB.demoBooking()]:[])};
+const saveB=a=>put(K("cx-bookings"),a);
+const loadAv=()=>({days:[0,1,2,3,4],start:"10:00",end:"17:00",dur:45,notice:2,...get(K("cx-avail"),{})});
+let mode="new",sel={date:"",start:"",end:""},view=new Date();view.setDate(1);
+const err=m=>{$("msg").textContent=m};
+const hm=m=>CXB.pad(Math.floor(m/60))+":"+CXB.pad(m%60);
+
+/* Créneaux : disponibilités de l'agence moins les créneaux passés ou déjà pris par ce responsable */
+const daySlots=d=>{const av=loadAv(),wd=new Date(d+"T12:00:00").getDay();if(!av.days.includes(wd))return[];
+ const[sh,sm]=av.start.split(":").map(Number),[eh,em]=av.end.split(":").map(Number),dur=+av.dur,host=$("host").value||"",
+ busy=new Set(loadB().filter(b=>b.status!="request"&&b.date==d&&(b.host||"")==host).map(b=>b.start)),out=[];
+ for(let a=sh*60+sm;a+dur<=eh*60+em;a+=dur){const s=hm(a),e=hm(a+dur),past=CXB.cairoMs(d,s)<Date.now()+av.notice*36e5;out.push({s,e,off:past||busy.has(s)})}return out};
+function drawCal(){if(!full)return;const y=view.getFullYear(),m=view.getMonth(),first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate(),lang=CX.ar?"ar-EG":"en-GB";
+ let h=`<div class="cal-h"><button type="button" id="pm" aria-label="${t("Previous month","الشهر السابق")}">‹</button><b>${view.toLocaleDateString(lang,{month:"long",year:"numeric"})}</b><button type="button" id="nm" aria-label="${t("Next month","الشهر التالي")}">›</button></div><div class="cal-g">`+DAYS.map(d=>`<b>${t(d[0],d[1]).slice(0,3)}</b>`).join("");
+ for(let i=0;i<first;i++)h+="<span></span>";
+ for(let d=1;d<=n;d++){const ds=`${y}-${CXB.pad(m+1)}-${CXB.pad(d)}`,ok=daySlots(ds).some(x=>!x.off);h+=`<button type="button" class="cal-d ${ds==sel.date?"sel":""} ${ds==today?"today":""}" data-d="${ds}" ${ok?"":"disabled"}>${d}</button>`}
+ $("cal").innerHTML=h+"</div>";
+ const now=new Date();$("pm").disabled=y==now.getFullYear()&&m==now.getMonth();
+ $("pm").onclick=()=>{view.setMonth(m-1);drawCal()};$("nm").onclick=()=>{view.setMonth(m+1);drawCal()};
+ $("cal").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{sel={date:b.dataset.d,start:"",end:""};err("");drawCal();drawSlots()})}
+function drawSlots(){if(!full)return;
+ if(!sel.date){$("chosen").textContent=t("Pick a day on the calendar.","اختر يومًا من التقويم.");$("slots").innerHTML="";return}
+ const L=daySlots(sel.date);if(sel.start&&!L.some(x=>x.s==sel.start&&!x.off))sel.start=sel.end="";
+ $("chosen").textContent=sel.start?`${new Date(sel.date+"T12:00:00").toLocaleDateString(CX.ar?"ar-EG":"en-GB",{weekday:"long",day:"numeric",month:"long"})} · ${sel.start} – ${sel.end}`:t("Pick a time.","اختر وقتًا.");
+ $("slots").innerHTML=L.map(x=>`<button type="button" class="slot ${x.s==sel.start?"sel":""}" data-s="${x.s}" data-e="${x.e}" ${x.off?"disabled":""}>${x.s} – ${x.e}</button>`).join("")||t("No times on this day.","لا توجد مواعيد في هذا اليوم.");
+ $("slots").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{sel.start=b.dataset.s;sel.end=b.dataset.e;err("");drawSlots()})}
+
+/* Textes selon la langue et le mode */
+function ui(){const n=mode=="new";
+ S("hT","Book a meeting","احجز اجتماعًا");
+ $("hP").textContent=n?t("First time with this agency? Share a few details so the team can prepare the discovery call.","هل هذه أول مرة مع الوكالة؟ شاركنا بعض التفاصيل ليستعد الفريق لمكالمة الاستكشاف."):t("Already working with this agency? Pick a time to follow up.","تعمل مع الوكالة بالفعل؟ اختر وقتًا للمتابعة.");
+ S("tNew","New client","عميل جديد");S("tCur","Current client","عميل حالي");$("tNew").setAttribute("aria-pressed",n);$("tCur").setAttribute("aria-pressed",!n);
+ S("lBrand",n?"Brand / company name":"Your brand","العلامة / الشركة");S("lContact","Contact person","شخص التواصل");S("lEmail","Email","البريد الإلكتروني");S("lPhone","Phone (optional)","الهاتف (اختياري)");
+ S("lSector","Sector","القطاع");{const cur=$("sector").value;$("sector").innerHTML=SECTORS.map(([v,a])=>`<option value="${v}">${t(v,a)}</option>`).join("");if(cur)$("sector").value=cur}S("lBudget","Budget in EGP (optional)","الميزانية بالجنيه (اختياري)");
+ S("lTopic",n?"Main goal":"Meeting topic",n?"الهدف الرئيسي":"موضوع الاجتماع");
+ $("topic").innerHTML=(n?GOALS:TOPICS).map(([v,a])=>`<option value="${v}">${t(v,a)}</option>`).join("");
+ S("lNotes",n?"Tell us about your project":"Notes for the team (optional)",n?"حدثنا عن مشروعك":"ملاحظات للفريق (اختياري)");
+ $("intakeNotes").required=n;$("intakeNotes").placeholder=n?t("Campaign goal, target audience, budget range and links…","هدف الحملة والجمهور والميزانية والروابط…"):"";
+ $("phoneWrap").hidden=!n;$("newOnly").hidden=!n;
+ if(n)$("brandName").removeAttribute("list");else $("brandName").setAttribute("list","known");
+ S("sT","Choose a date and time","اختر التاريخ والوقت");S("sTz","Times are in Cairo time (Africa/Cairo).","المواعيد بتوقيت القاهرة.");S("lHost","Meeting host","مسؤول الاجتماع");
+ $("schedBox").hidden=!full;$("hostWrap").hidden=guest||!full;$("preferWrap").hidden=full;S("lPrefer","Preferred day and time (the agency will confirm)","اليوم والوقت المفضل (ستؤكده الوكالة)");
+ $("go").textContent=full?t("Book meeting","احجز الاجتماع"):t("Send meeting request","أرسل طلب الاجتماع");err("");
+ S("copyLink","Copy client booking link","نسخ رابط الحجز للعميل");$("copyLink").hidden=guest;
+ $("lockN").hidden=full||guest;if(!full)$("lockN").textContent=t(`Your plan has no client interface, so clients can only send a meeting request. Online scheduling, the meeting link and reminders come with Plans 3 and 4.`,`خطتك لا تشمل واجهة العميل، لذلك يمكن للعملاء إرسال طلب اجتماع فقط. الجدولة والرابط والتذكيرات متاحة في الخطتين 3 و4.`)}
+function known(){const s=new Set();try{(get(K("cx-files"),[])||[]).forEach(f=>f.n&&s.add(f.n))}catch(e){}
+ Object.values(CX.accounts).forEach(a=>{if(a.role=="Client"&&a.owner==agency&&a.brand)s.add(a.brand)});loadB().forEach(b=>b.client&&s.add(b.client));
+ $("known").innerHTML=[...s].map(x=>`<option value="${esc(x)}">`).join("")}
+const setMode=m=>{mode=m;ui();known()};$("tNew").onclick=()=>setMode("new");$("tCur").onclick=()=>setMode("current");
+$("host").onchange=()=>{drawCal();drawSlots();err("")};
+
+/* Réservation */
+$("intakeForm").onsubmit=e=>{e.preventDefault();err("");
+ const n=mode=="new",bs=loadB(),brand=$("brandName").value.trim(),host=$("host").value||"";
+ const b={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),status:full?"confirmed":"request",kind:mode,client:brand,contact:$("contactName").value.trim(),email:$("clientEmail").value.trim(),phone:n?$("clientPhone").value.trim():"",
+  sector:n?$("sector").value:"",budget:n?$("budget").value:"",topic:$("topic").value,notes:$("intakeNotes").value.trim(),host,hostName:(team.find(x=>x.email==host)||{}).name||"",created:new Date().toISOString()};
+ if(full){if(!sel.date||!sel.start)return err(t("Pick a date and a time.","اختر التاريخ والوقت."));
+  if(bs.some(x=>x.status!="request"&&x.date==sel.date&&x.start==sel.start&&(x.host||"")==host)||CXB.cairoMs(sel.date,sel.start)<Date.now())return err(t("That time is no longer free. Pick another one.","هذا الموعد لم يعد متاحًا. اختر موعدًا آخر."));
+  Object.assign(b,{date:sel.date,start:sel.start,end:sel.end,slot:sel.start+" – "+sel.end,room:CXB.room(brand)})}
+ else b.prefer=$("prefer").value.trim();
+ saveB(bs.concat(b));
+ if(n){const fk=K("cx-files");let fl=get(fk,null);if(!Array.isArray(fl))fl=demo?[{n:"Nile Thread",s:"Fashion",b:30000,o:"Youssef",g:1,w:"Fee/media split missing"}]:[];
+  if(!fl.some(f=>String(f.n).toLowerCase()==brand.toLowerCase())){const am=Object.values(CX.accounts).find(a=>a.owner==agency&&a.role=="Account Manager");
+   fl.push({n:brand,s:b.sector,b:b.budget||0,o:demo?"Youssef":(am?am.name:((CX.accounts[agency]||{}).name||"")),g:0,w:""});put(fk,fl)}}
+ showDone(b)};
+function showDone(b){const url=CXB.joinUrl(b.id,agency);let h;
+ if(!full)h=`<h2>✓ ${t("Request sent","تم إرسال الطلب")}</h2><p><b>${esc(b.client)}</b>${b.prefer?" · <bdi>"+esc(b.prefer)+"</bdi>":""}</p><p>${t("The agency will contact you to confirm a time.","ستتواصل معك الوكالة لتأكيد الموعد.")}</p>`;
+ else h=`<h2>✓ ${t("Meeting booked","تم حجز الاجتماع")}</h2><p><b>${esc(b.client)}</b> · <bdi>${esc(b.date)} · ${esc(b.slot)}</bdi> <span class="note">(${t("Cairo time","بتوقيت القاهرة")})</span></p>${b.hostName?`<p class="note">${t("Your contact at the agency","جهة الاتصال في الوكالة")}: ${esc(b.hostName)}</p>`:""}
+ <p>${t("Your meeting link","رابط اجتماعك")}</p><div class="linkbox"><bdi>${esc(url)}</bdi></div>
+ <div class="join"><a class="btn primary" href="${esc(url)}">${t("Open the meeting page","فتح صفحة الاجتماع")}</a><button class="btn alt" id="cp" type="button">${t("Copy link","نسخ الرابط")}</button><button class="btn alt" id="ics" type="button">${t("Add to calendar","أضف إلى التقويم")}</button><button class="btn alt" id="nt" type="button">${t("Turn on reminders in this browser","تفعيل التذكيرات في هذا المتصفح")}</button></div>
+ <p class="note">${t("We remind you 24 hours and 1 hour before the meeting. The calendar file carries the same reminders.","سنذكّرك قبل الاجتماع بـ 24 ساعة وبساعة واحدة. ملف التقويم يحمل التذكيرات نفسها.")}</p>`;
+ $("done").innerHTML=h+`<button class="btn alt" id="again" type="button">${t("Book another meeting","احجز اجتماعًا آخر")}</button>`;
+ $("formWrap").hidden=true;$("done").hidden=false;$("done").scrollIntoView({block:"nearest"});
+ if(full){$("cp").onclick=()=>navigator.clipboard?.writeText(url).then(()=>{$("cp").textContent=t("Link copied","تم النسخ")});
+  $("ics").onclick=()=>CXB.download("meeting.ics",CXB.ics(b,agencyName,agency));
+  $("nt").onclick=()=>{if(!("Notification"in window)){$("nt").textContent=t("Not supported here","غير مدعوم هنا");return}Notification.requestPermission().then(p=>{$("nt").textContent=p=="granted"?t("Reminders on ✓","تم تفعيل التذكيرات ✓"):t("Notifications blocked","الإشعارات محظورة")})}}
+ $("again").onclick=()=>{$("intakeForm").reset();sel={date:"",start:"",end:""};$("host").value=hostDef();$("done").hidden=true;$("formWrap").hidden=false;ui();drawCal();drawSlots();known();drawList()};
+ drawCal();drawSlots();drawList()}
+
+/* Outils de l'agence */
+$("copyLink").onclick=()=>{const u=location.href.split("?")[0]+"?guest=1&a="+encodeURIComponent(agency);
+ navigator.clipboard?.writeText(u).then(()=>{$("copyLink").textContent=t("Link copied","تم النسخ");setTimeout(()=>S("copyLink","Copy client booking link","نسخ رابط الحجز للعميل"),2000)})};
+function drawList(){if(guest)return;$("listPanel").hidden=false;S("lstT","Upcoming bookings","الحجوزات القادمة");
+ $("lstH").innerHTML=[["When","الموعد"],["Client","العميل"],["Type","النوع"],["Topic","الموضوع"],["Host","المسؤول"],["Meeting","الاجتماع"],["",""]].map(h=>`<th>${t(h[0],h[1])}</th>`).join("");
+ const up=loadB().filter(b=>b.status=="request"||b.date>=today).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
+ $("rows").innerHTML=up.map(b=>`<tr><td><bdi>${b.status=="request"?`<span class="pill">${t("Request","طلب")}</span><br>${esc(b.prefer||"")}`:esc(b.date)+"<br>"+esc(b.slot)}</bdi></td><td><b>${esc(b.client)}</b><br><small class="mute">${esc(b.contact||"")}</small></td><td><span class="pill">${b.kind=="new"?t("New","جديد"):t("Current","حالي")}</span></td><td>${esc(b.topic||"")}</td><td>${esc(b.hostName||"—")}</td><td>${b.status=="request"?"—":`<a class="pill" href="${esc(CXB.joinUrl(b.id,agency))}">${t("Open","فتح")}</a>`}</td><td><button class="btn sm ghost" type="button" data-x="${esc(b.id)}">${t("Cancel","إلغاء")}</button></td></tr>`).join("")
+  ||`<tr><td colspan="7" class="mute">${t("No upcoming bookings yet.","لا توجد حجوزات قادمة بعد.")}</td></tr>`}
+$("rows").onclick=e=>{const x=e.target.closest("[data-x]");if(!x||!confirm(t("Cancel this booking?","إلغاء هذا الحجز؟")))return;saveB(loadB().filter(b=>b.id!=x.dataset.x));drawList();drawCal();drawSlots();known()};
+function availPanel(){if(guest||!CX.isOwner||!full)return;$("availPanel").hidden=false;const av=loadAv();
+ S("avT","Availability","أوقات التوفر");S("avP","Clients can only book inside these hours.","لا يستطيع العملاء الحجز إلا ضمن هذه الأوقات.");
+ $("avDays").innerHTML=DAYS.map((d,i)=>`<label><input type="checkbox" value="${i}" ${av.days.includes(i)?"checked":""}> ${t(d[0],d[1])}</label>`).join("");
+ S("avSl","From","من");S("avEl","To","إلى");S("avDl","Meeting length (minutes)","مدة الاجتماع (دقيقة)");S("avNl","Minimum notice (hours)","أقل مهلة (ساعات)");S("avSave","Save availability","حفظ أوقات التوفر");
+ $("avS").value=av.start;$("avE").value=av.end;$("avD").value=av.dur;$("avN").value=av.notice;
+ $("avSave").onclick=()=>{const days=[...$("avDays").querySelectorAll("input:checked")].map(x=>+x.value);if(!days.length||$("avS").value>=$("avE").value){$("avM").textContent=t("Pick at least one day and an end time after the start.","اختر يومًا واحدًا على الأقل ووقت نهاية بعد البداية.");return}
+  put(K("cx-avail"),{days,start:$("avS").value,end:$("avE").value,dur:+$("avD").value,notice:+$("avN").value||0});$("avM").textContent=t("Saved.","تم الحفظ.");sel={date:"",start:"",end:""};drawCal();drawSlots()}}
+
+if(guest)document.querySelector("header").hidden=true;
+$("host").innerHTML=team.map(x=>`<option value="${esc(x.email)}">${esc(x.name)} · ${esc(x.role)}</option>`).join("");$("host").value=hostDef();
+/* Un client connecté retrouve ses informations */
+{const s=CX.accounts[CX.session];if(guest&&s&&s.role=="Client"){mode="current";$("brandName").value=s.brand||"";$("contactName").value=s.name||"";$("clientEmail").value=CX.session||""}}
+ui();known();drawCal();drawSlots();drawList();availPanel()})();
+</script>
+</body></html>

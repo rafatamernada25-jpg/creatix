@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CreatiX – Dashboard</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap"><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="polish.css">
+<style>
+main{padding-top:22px}h1{font-size:23px}
+.lead{background:var(--n);color:#fff;border-radius:12px;padding:12px 20px;margin:14px 0 18px}.lead small{color:var(--mint);font-weight:700}
+#form{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px;justify-content:flex-start}
+.grid{display:grid;gap:14px;margin:18px 0}.grid#top{grid-template-columns:1.4fr 1fr 1fr}.grid.low{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:13px;min-width:0}.box h2{font-size:14.5px;display:flex;justify-content:space-between;margin-bottom:6px}.box h2 a{font-size:12px;color:var(--go)}
+.li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}.li>div{flex:1;min-width:0}.li small{display:block;color:var(--mute)}.li input{margin-top:4px;accent-color:var(--go)}.li.done b{text-decoration:line-through;opacity:.5}
+.pill{background:#e9f5ee;border-radius:99px;padding:1px 9px;font-size:11.5px;white-space:nowrap}.pill.red{background:#fbe9e5;color:#a6381f}
+.bar{height:7px;background:#e9f0ec;border-radius:9px;margin-top:5px}.bar i{display:block;height:100%;background:var(--go);border-radius:9px}
+.add{display:flex;gap:8px;margin:2px 0 8px}.add input{flex:1;min-width:0}
+.x{background:none;border:0;color:var(--mute);font-size:18px;line-height:1;padding:0 4px}.x:hover{color:#a6381f}
+@media(max-width:1100px){.grid#top{grid-template-columns:1fr 1fr}}@media(max-width:700px){.grid#top{grid-template-columns:1fr}}
+</style></head><body>
+<main>
+<div class="row"><div><h1 id="hello"></h1><span class="mute" id="roleLine" style="display:block"></span><span class="mute" id="count"></span></div><div class="row"><select class="ctl" id="viewAs" aria-label="View as" hidden></select><button class="btn" id="new" type="button"></button></div></div>
+<form class="row" id="form" hidden><input class="ctl" id="nm" required placeholder="Brand name" aria-label="Brand name"><select class="ctl" id="ns" aria-label="Sector"></select><input class="ctl" id="nb" type="number" min="0" required placeholder="Budget EGP" aria-label="Budget"><button class="btn">OK</button></form>
+<div class="lead row" id="lead"><div><small>ALIIGNER</small><h2>Nile Thread · Paid Social · Cairo</h2>30,000 EGP · 14 days</div><button class="btn" id="accept" type="button"></button></div>
+<div class="grid" id="top"></div>
+<div class="grid low" id="low"></div>
+</main>
+<script src="shell.js"></script><script src="cxbook.js"></script><script src="ai.js"></script>
+<script>
+(()=>{const $=i=>document.getElementById(i),t=(e,a)=>CX.t(e,a),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let r=CX.role,me=CX.name,R=CX.isOwner?"Owner":(CX.me.role||""),vEmail=CX.session||"",self=true;const day=n=>new Date(Date.now()+n*864e5).toLocaleDateString("sv"),today=day(0),tomorrow=day(1);
+let ME;const calcME=()=>{ME=CX.isDemo?(r=="am"?"Youssef":"Salma"):me};calcME();
+
+/* Dossiers (utilisés par "+ New file", l'attention requise et les listes des autres pages) */
+const F=(n,s,b,o,g,w="")=>({n,s,b,o,g,w});
+let files=CX.isDemo?[F("Nile Thread","Fashion",30000,"Youssef",1,"Fee/media split missing")]:[];
+{const rf=get(CX.key("cx-files"),null);if(Array.isArray(rf))files=rf}
+const saveFiles=()=>put(CX.key("cx-files"),files);
+["E-commerce","Fashion","F&B","SaaS","Other"].forEach(s=>$("ns").add(new Option(s)));
+const scope=()=>files.filter(f=>r=="f"||(r=="am"&&f.o==ME)||(r=="sp"&&f.g>=4));
+
+/* Données du travail */
+const tasks=get(CX.key("cx-board2"),{}).tasks||(CX.isDemo?[{t:"Fix purchase tracking",c:"Nile Thread",w:"Karim",g:"Media ads",d:"2026-12-13",s:1},{t:"Prepare 4 Reels",c:"Nile Thread",w:"Mariam",g:"Creative",d:"2026-12-20",s:0},{t:"Check Shopify access",c:"Nile Thread",w:"Omar",g:"Shopify",d:"2026-12-12",s:2}]:[]);
+const dd=get(CX.key("cx-docs"),[]),docs=dd.length?dd:(CX.isDemo?[{num:"Q-2026-014",client:"Nile Thread",total:29576,step:0}]:[]);
+let posts=Object.entries(get(CX.key("cx-mkt"),{})).flatMap(([c,x])=>(x.posts||[]).map(p=>({...p,client:c})));
+if(!posts.length&&CX.isDemo)posts=[{t:"Collection teaser",client:"Nile Thread",d:"2027-01-10",c:"Instagram",s:"In production"},{t:"Behind the fabric",client:"Nile Thread",d:"2027-01-17",c:"TikTok",s:"Idea"},{t:"Early access email",client:"Nile Thread",d:"2027-01-28",c:"Email",s:"Idea"}];
+const done=get(CX.key("cx-done"),[]);
+let tkey,custom;const loadTodo=()=>{tkey=CX.key("cx-mytodo:"+(vEmail||"guest"));custom=get(tkey,[]).filter(c=>!c.dn||c.day>=today)};loadTodo();
+
+/* Vues propres à chaque rôle */
+const li=(a,b,p="",red)=>`<div class="li"><div><b>${a}</b><small>${b}</small></div>${p?`<span class="pill ${red?"red":""}">${p}</span>`:""}</div>`;
+const box=(en,ar,href,body)=>`<section class="box"><h2>${t(en,ar)}${href?`<a href="${href}.html">${t("Open","فتح")}</a>`:""}</h2>${body||`<div class="li">${t("Nothing here.","لا شيء.")}</div>`}</section>`;
+const STEP=["To do","Doing","To check"],QSTEP=["Draft","Sent","Seen","Approved"];
+const layout={Owner:["quotes","team","content","load"],"Account Manager":["clients","quotes","team"],"Social Media":["calendar","pipeline","mine"],"Creative":["produce","review","mine"],"Media Buyer":["budgets","mine"],"Shopify Specialist":["mine","access"]};
+const FOCUS={Owner:["Agency overview: every client, quote and team member.","نظرة على الوكالة: العملاء وعروض الأسعار والفريق."],"Account Manager":["Your clients, quotes and team tasks.","عملاؤك وعروض الأسعار ومهام الفريق."],"Social Media":["Your publishing calendar and content pipeline.","جدول النشر ومراحل المحتوى."],"Creative":["What you have to produce and what is waiting for feedback.","ما عليك إنتاجه وما ينتظر الملاحظات."],"Media Buyer":["Budgets to spend and your tracking tasks.","الميزانيات التي ستُنفق ومهام التتبع."],"Shopify Specialist":["Store tasks and access checks.","مهام المتجر وفحص الصلاحيات."]};
+const STG=["Intake received","Discovery call","Pre-sale brief","Proposal","Won"],PST=["Idea","In production","Client review","Approved","Published"];
+
+function render(){
+ const mineT=tasks.filter(x=>r!="sp"||x.w==me),my=tasks.filter(x=>x.w==me),late=mineT.filter(x=>x.d&&x.d<today&&x.s<3);
+ /* My to-do today : démo + tâches dues + ajouts personnels */
+ const sys=[],seen=new Set(),addSys=(k,sub,page)=>{if(!seen.has(k)){seen.add(k);sys.push([k,sub,page])}};
+ if(CX.isDemo)[["Youssef","Run the discovery call with Nile Thread","Tomorrow 11:00","meeting"],["Youssef","Clarify the fee / media split","Nile Thread","brief"],["Salma","Check the Nile Thread quote when ready","Pre-sale","proposals"],["Karim","Fix purchase tracking","Nile Thread · late","tasks"]].filter(x=>r=="f"||x[0]==me).forEach(x=>addSys(x[1],x[2],x[3]));
+ my.filter(x=>x.s<3&&x.d&&x.d<=today).forEach(x=>addSys(x.t,x.c+(x.d<today?" · late":""),"tasks"));
+ const todo=`<section class="box"><h2>${t("My to-do today","مهامي اليوم")}<a href="tasks.html">${t("Open","فتح")}</a></h2>
+${self?`<form class="add" id="tf"><input class="ctl" id="ti" maxlength="120" required placeholder="${t("Add a task…","أضف مهمة…")}" aria-label="${t("New task","مهمة جديدة")}"><button class="btn sm">${t("Add","إضافة")}</button></form>`:""}
+${sys.map(x=>`<label class="li ${done.includes(x[0])?"done":""}"><input type="checkbox" data-k="${esc(x[0])}" ${done.includes(x[0])?"checked":""} ${self?"":"disabled"}><div><b>${esc(x[0])}</b><small>${esc(x[1])}</small></div><a class="pill" href="${x[2]}.html">→</a></label>`).join("")}
+${custom.map(c=>`<label class="li ${c.dn?"done":""}"><input type="checkbox" data-c="${esc(c.id)}" ${c.dn?"checked":""} ${self?"":"disabled"}><div><b>${esc(c.t)}</b></div>${self?`<button class="x" type="button" data-x="${esc(c.id)}" aria-label="${t("Delete","حذف")}">×</button>`:""}</label>`).join("")}
+${sys.length+custom.length?"":`<div class="li">${t("Nothing yet. Add what you plan to do today.","لا شيء بعد. أضف ما تنوي إنجازه اليوم.")}</div>`}</section>`;
+ /* Upcoming meetings : alimenté par Booking & Intake */
+ const bk=get(CX.key("cx-bookings"),null),all=Array.isArray(bk)?bk:(CX.isDemo?[CXB.demoBooking()]:[]);
+ const mineB=b=>r=="f"||(b.host&&b.host==vEmail)||(b.hostName&&b.hostName==me)||(!b.host&&r=="am");
+ const up=all.filter(b=>(b.status=="request"||b.date>=today)&&mineB(b)).sort((a,b)=>(a.status=="request")-(b.status=="request")||(a.date+(a.start||"")).localeCompare(b.date+(b.start||""))).slice(0,5);
+ const when=b=>b.status=="request"?(b.prefer||t("Time to confirm","الوقت بانتظار التأكيد")):((b.date==today?t("Today","اليوم"):b.date==tomorrow?t("Tomorrow","غدًا"):b.date)+" · "+b.slot);
+ const join=b=>b.status=="request"?`<span class="pill">${t("To confirm","للتأكيد")}</span>`:(CX.plan>=3?`<a class="pill" href="${esc(CXB.joinUrl(b.id,CX.ownerEmail))}">${t("Join","انضمام")}</a>`:"");
+ const meet=up.map(b=>`<div class="li"><div><b>${esc(b.client)}</b><small>${esc(b.topic||"")}${b.topic?" · ":""}<bdi>${esc(when(b))}</bdi>${r=="f"&&b.hostName?" · "+esc(b.hostName):""}</small></div>${join(b)}</div>`).join("");
+ /* Needs attention */
+ const attn=late.map(x=>li(esc(x.t),esc(x.c+" · "+x.w),t("Late","متأخرة"),1)).concat(scope().filter(f=>f.w).map(f=>li(esc(f.n),esc(f.w),t("Action needed","يتطلب إجراء"),1)));
+ const cnt=attn.length?t(`${attn.length} items need your attention today.`,`${attn.length} عناصر تحتاج انتباهك اليوم.`):t("Nothing needs your attention today.","لا شيء يحتاج انتباهك اليوم.");
+ $("count").textContent=self?cnt:t(`Viewing ${me} (${R}) · read only · `,`عرض لوحة ${me} (${R}) · للقراءة فقط · `)+cnt;
+ $("top").innerHTML=todo+box("Upcoming meetings","الاجتماعات القادمة",r=="sp"?"":"booking",meet)+box("Needs attention","يحتاج انتباهك","tasks",attn.join(""));
+ /* Blocs du bas selon le rôle */
+ const open=mineT.filter(x=>x.s<3),who=[...new Set(open.map(x=>x.w))],max=Math.max(1,...who.map(w=>open.filter(x=>x.w==w).length));
+ const soon=posts.slice().sort((a,b)=>a.d.localeCompare(b.d)).filter(p=>p.d>=today).slice(0,4);
+ const B={
+  quotes:()=>box("Quotes","عروض الأسعار","proposals",docs.slice(0,4).map(d=>li(esc(d.client),`<bdi>${Math.round(d.total).toLocaleString("en")} EGP</bdi>`,QSTEP[d.step]||"")).join("")),
+  team:()=>box("Team tasks","مهام الفريق","tasks",open.slice(0,4).map(x=>li(esc(x.t),esc(x.w+" · "+x.c),STEP[x.s])).join("")),
+  mine:()=>box("My tasks","مهامي","tasks",my.filter(x=>x.s<3).slice(0,4).map(x=>li(esc(x.t),esc(x.c),STEP[x.s])).join("")),
+  content:()=>box("Next content","المحتوى القادم","marketing",soon.map(p=>li(esc(p.t),esc(p.client+" · "+p.c+" · "+p.d),esc(p.s))).join("")),
+  clients:()=>box("Clients","العملاء","brief",scope().map(f=>li(esc(f.n),esc((f.s||"")+(f.b?" · "+Number(f.b).toLocaleString("en")+" EGP":"")),STG[f.g]||"")).join("")),
+  calendar:()=>box("Publishing calendar","جدول النشر","marketing",posts.filter(p=>p.d>=today&&p.d<=day(14)).sort((a,b)=>a.d.localeCompare(b.d)).slice(0,5).map(p=>li(esc(p.t),esc(p.client+" · "+p.c+" · "+p.d),esc(p.s))).join("")),
+  pipeline:()=>box("Content pipeline","مراحل المحتوى","marketing",PST.map(s=>{const n=posts.filter(p=>p.s==s).length;return`<div class="li"><div><b>${s}</b> · ${n}<div class="bar"><i style="width:${n*100/Math.max(1,posts.length)}%"></i></div></div></div>`}).join("")),
+  produce:()=>box("Content to produce","المحتوى المطلوب إنتاجه","marketing",posts.filter(p=>p.o==me&&["Idea","In production"].includes(p.s)).sort((a,b)=>a.d.localeCompare(b.d)).slice(0,5).map(p=>li(esc(p.t),esc(p.client+" · "+p.c+" · "+p.d),esc(p.s))).join("")),
+  review:()=>box("Waiting for feedback","بانتظار الملاحظات","marketing",posts.filter(p=>p.o==me&&p.s=="Client review").map(p=>li(esc(p.t),esc(p.client+" · "+p.c),esc(p.s))).concat(my.filter(x=>x.s==2).map(x=>li(esc(x.t),esc(x.c),STEP[2]))).join("")),
+  budgets:()=>{const bf=get(CX.key("cx-brief"),{}),L=Object.entries(bf).filter(([c,v])=>v&&v.Budget).map(([c,v])=>[c,v.Budget,v["Media split"]||""]);if(!L.length&&CX.isDemo)L.push(["Nile Thread","20,000 EGP",""]);return box("Budgets to manage","الميزانيات","brief",L.map(x=>li(esc(x[0]),esc(x[2]||t("Media split to confirm","توزيع الميزانية بانتظار التأكيد")),esc(x[1]))).join(""))},
+  access:()=>box("Store tasks (team)","مهام المتجر","tasks",tasks.filter(x=>x.g=="Shopify"&&x.s<3).slice(0,5).map(x=>li(esc(x.t),esc(x.c+" · "+x.w),STEP[x.s])).join("")),
+  load:()=>box("Team workload","عبء العمل","teams",who.map(w=>{const n=open.filter(x=>x.w==w).length;return`<div class="li"><div><b>${esc(w)}</b> · ${n}<div class="bar"><i style="width:${n*100/max}%"></i></div></div></div>`}).join(""))};
+ $("roleLine").textContent=(FOCUS[R]||FOCUS.Owner).slice(CX.ar?1:0)[0];
+ $("low").innerHTML=(layout[R]||["mine"]).map(k=>B[k]()).join("");
+}
+
+/* Titre, bouton, nouveau dossier, lead Aliigner */
+const lead=()=>{$("lead").hidden=!self||!CX.isDemo||r=="sp"||files.some(f=>f.n=="Nile Thread")};
+$("new").textContent=t("+ New file","+ ملف جديد");$("accept").textContent=t("Accept and create intake","قبول وإنشاء الطلب");
+const head=()=>{const nm=self&&CX.isDemo&&r!="sp"?ME:me;$("hello").textContent=self?t("Good morning, "+nm,"صباح الخير يا "+nm):t(nm+"’s dashboard","لوحة "+nm);$("new").hidden=r=="sp"||!self;if(!self)$("form").hidden=true;lead()};
+/* Le owner peut afficher le dashboard d'un membre (lecture seule) */
+const team=CX.isOwner?CX.teamOf(CX.ownerEmail,CX.isDemo).filter(x=>x.role!="Owner"):[];
+const setView=k=>{const m=team.find(x=>x.email==k);if(m){self=false;vEmail=m.email;me=m.name;R=m.role;r=m.role=="Account Manager"?"am":"sp"}else{self=true;vEmail=CX.session||"";me=CX.name;R=CX.isOwner?"Owner":(CX.me.role||"");r=CX.role}calcME();loadTodo();head();render()};
+if(team.length){const v=$("viewAs");v.hidden=false;v.innerHTML=`<option value="">${t("My dashboard","لوحتي")}</option>`+team.map(x=>`<option value="${esc(x.email)}">${esc(x.name)} · ${esc(x.role)}</option>`).join("");v.setAttribute("aria-label",t("View as","عرض كـ"));v.onchange=()=>setView(v.value)}
+$("new").onclick=()=>{$("form").hidden=!$("form").hidden};
+$("form").onsubmit=e=>{e.preventDefault();files.push(F($("nm").value.trim(),$("ns").value,$("nb").value,ME,0,"Intake not completed"));saveFiles();e.target.reset();e.target.hidden=true;lead();render()};
+$("accept").onclick=()=>{files.push(F("Nile Thread","Fashion",30000,"Youssef",0,"Fee/media split missing"));saveFiles();lead();render()};
+
+/* Interactions de la zone du haut : cocher, supprimer, ajouter */
+$("top").onchange=e=>{const i=e.target;
+ if(i.dataset.k!==undefined){const k=i.dataset.k;if(i.checked){if(!done.includes(k))done.push(k)}else{const j=done.indexOf(k);if(j>-1)done.splice(j,1)}put(CX.key("cx-done"),done)}
+ else if(i.dataset.c){const c=custom.find(x=>x.id==i.dataset.c);if(c){c.dn=i.checked;put(tkey,custom)}}else return;
+ i.closest(".li").classList.toggle("done",i.checked)};
+$("top").onclick=e=>{const b=e.target.closest("[data-x]");if(!b)return;e.preventDefault();custom=custom.filter(x=>x.id!=b.dataset.x);put(tkey,custom);render()};
+$("top").addEventListener("submit",e=>{e.preventDefault();const v=$("ti").value.trim();if(!v)return;custom.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:v.slice(0,120),dn:false,day:today});put(tkey,custom);render();$("ti").focus()});
+head();render()})();
+</script>
+</body></html>

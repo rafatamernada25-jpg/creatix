@@ -1,0 +1,76 @@
+/* CreatiX – light visual polish (loaded after compat.css). Only look & feel: no layout or logic changes. */
+:root{--ease:cubic-bezier(.2,.7,.2,1)}
+html{scroll-behavior:smooth}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:#B7E4C7;color:#092328}
+
+/* header */
+header{background:rgba(255,255,255,.86)!important;backdrop-filter:saturate(1.4) blur(14px);box-shadow:0 1px 0 var(--line),0 10px 30px -22px rgba(9,35,40,.45)}
+.item>a,.item>button{transition:color .2s,border-color .25s var(--ease)}
+.item:not(.on)>a:hover,.item:not(.on)>button:hover{border-color:var(--sage)}
+.sub{animation:pop .18s var(--ease);transform-origin:top}
+.sub a{transition:background .15s,transform .15s}.sub a:hover{transform:translateX(3px)}
+[dir=rtl] .sub a:hover{transform:translateX(-3px)}
+.plan{background:linear-gradient(135deg,#B7E4C7,#d9f2e2)}
+.ctl{transition:border-color .2s,box-shadow .2s,transform .15s}.ctl:hover{border-color:var(--go);box-shadow:0 6px 14px -8px rgba(18,84,79,.5)}
+
+/* titles */
+main>h1{position:relative;padding-bottom:12px}
+main>h1::after{content:"";position:absolute;inset-inline-start:0;bottom:0;width:46px;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--go),var(--mint))}
+
+/* buttons */
+.btn,.tab-btn{transition:transform .18s var(--ease),box-shadow .2s,background .2s,border-color .2s,color .2s}
+.btn:hover:not(:disabled),.tab-btn:hover{transform:translateY(-2px);box-shadow:0 10px 20px -10px rgba(18,84,79,.55)}
+.btn:active:not(:disabled){transform:translateY(0);box-shadow:none}
+.btn.primary,.btn:not(.ghost):not(.dark):not(.alt){background-image:linear-gradient(135deg,#2A835F,#1f6e55)}
+.btn.ghost:hover:not(:disabled),.btn.alt:hover{border-color:var(--go);background:#f3fbf6}
+
+/* cards / panels */
+.panel{transition:box-shadow .3s var(--ease),transform .3s var(--ease);animation:rise .55s var(--ease) both}
+.panel:hover{box-shadow:0 1px 0 var(--line),0 24px 48px -26px rgba(9,35,40,.35)}
+main>.panel:nth-of-type(2),.mb>.panel:nth-of-type(2){animation-delay:.06s}
+
+/* forms */
+input:not([type=checkbox]):not([type=radio]),select,textarea{transition:border-color .2s,box-shadow .2s,background .2s}
+input:not([type=checkbox]):focus,select:focus,textarea:focus{outline:0;border-color:var(--go)!important;box-shadow:0 0 0 4px rgba(42,131,95,.14)}
+
+/* tables */
+.cx-table tbody tr,table tbody tr{transition:background .15s}.cx-table tbody tr:hover,table tbody tr:hover{background:#f3faf6}
+
+/* scrollbars */
+*{scrollbar-width:thin;scrollbar-color:#b9d3c6 transparent}
+
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scaleY(.94) translateY(-4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media print{.panel{animation:none}}
+
+/* ===== Navigation: compact dropdowns, step bar, next-step buttons ===== */
+.nav{min-height:60px}
+.item>button{background:none;border:0;border-bottom:3px solid transparent;padding:19px 14px 16px;font-weight:500;display:flex;align-items:center;gap:7px;cursor:pointer}
+.item>button::after{content:"";width:6px;height:6px;border-inline-end:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);opacity:.55;transition:transform .25s var(--ease)}
+.item.open>button::after,.item:hover>button::after{transform:rotate(225deg) translateY(-1px)}
+.item.on>button{border-color:var(--go);font-weight:700}
+.sub{width:264px;padding:6px;border-radius:16px;margin-top:-2px}
+.subhead{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);padding:8px 10px 6px}
+.sub a{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:11px}
+.sub a .n{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#e9f5ee;color:var(--deep);font:700 12px/1 Montserrat,sans-serif;font-style:normal;transition:background .2s,color .2s}
+.sub a b{display:block;font-size:13.5px;font-weight:600;line-height:1.25}.sub a small{font-size:11.5px;line-height:1.3;margin-top:1px}
+.sub a:hover .n,.sub a[aria-current] .n{background:var(--go);color:#fff}
+.sub a[aria-current]{background:#e9f5ee}
+.item:hover::after{content:"";position:absolute;inset-inline:0;top:100%;height:10px}
+
+.journey{margin:0 0 18px;animation:rise .5s var(--ease) both}
+.journey .jt{margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.journey ol{list-style:none;margin:0;padding:0 0 4px;display:flex;gap:0;overflow-x:auto}
+.journey li{flex:1 0 auto;position:relative;min-width:110px}
+.journey li:not(:last-child)::after{content:"";position:absolute;top:15px;inset-inline-start:calc(50% + 18px);inset-inline-end:calc(-50% + 18px);height:2px;background:var(--line);border-radius:2px}
+.journey li.done:not(:last-child)::after{background:var(--sage)}
+.journey a{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:12px;font-weight:600;color:var(--mute);padding:0 4px;transition:color .2s}
+.journey a i{position:relative;z-index:1;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#fff;border:2px solid var(--line);font:700 12px/1 Montserrat,sans-serif;font-style:normal;transition:transform .25s var(--ease),background .2s,border-color .2s,color .2s}
+.journey a:hover{color:var(--n)}.journey a:hover i{transform:scale(1.12);border-color:var(--go)}
+.journey .done i{background:var(--sage);border-color:var(--sage);color:#fff}.journey .done a{color:var(--deep)}
+.journey .cur i{background:var(--go);border-color:var(--go);color:#fff;box-shadow:0 0 0 5px rgba(42,131,95,.18)}.journey .cur a{color:var(--n);font-weight:700}
+.flownav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:28px;padding-top:18px;border-top:1px solid var(--line)}
+.flownav .btn{display:inline-block}
+@media(max-width:900px){.sub{width:100%}.item>button{padding:10px 0;width:100%;justify-content:space-between}.journey li{min-width:92px}}

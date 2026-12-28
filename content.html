@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CreatiX – Deliverables</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap"><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="compat.css"><link rel="stylesheet" href="polish.css"></head><body>
+<main><h1>Deliverables</h1>
+<style>.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.panel textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px;font:inherit}</style>
+<div class="tabs" id="tabs"></div>
+<section class="panel"><h2>Signed scope (locked) · Nile Thread</h2>Shopify and tracking audit, paid social (1 month), 4 Reels. Media budget 20,000 EGP. <span class="pill">Signed scope</span></section>
+<div id="cats"></div>
+<div class="tabs"><input class="ctl" id="nc" placeholder="New category name" aria-label="New category name"><button class="btn" id="add" type="button">+ Add category</button><button class="btn alt" id="md" type="button">Export Markdown</button><button class="btn alt" type="button" onclick="print()">PDF</button></div>
+<script>(()=>{const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let D={"Creative Director":[["Art direction","Warm, Egyptian, textile close-ups."],["Assets","Brand guide received. Product photos missing."]],"Media Buyer":[["Audiences","Women 18-30, Cairo and Alexandria."],["Tracking","Fix the Meta purchase event."],["Net budget","20,000 EGP"]],"Social Media":[["Pillars","New collection, behind the fabric, styling."],["Formats","Reels and stories."]],"Shopify Specialist":[["Architecture and specs","Collection page for Ramadan."]]},role="Creative Director";
+try{D=JSON.parse(localStorage.getItem("cx-deliv"))||D}catch(e){}if(!D[role])role=Object.keys(D)[0];const save=()=>{try{localStorage.setItem("cx-deliv",JSON.stringify(D))}catch(e){}};
+function draw(){$("tabs").innerHTML=Object.keys(D).map(r=>`<button type="button" class="tab-btn ${r==role?"active":""}">${esc(r)}</button>`).join("");
+$("cats").innerHTML=D[role].map((c,i)=>`<section class="panel" data-i="${i}"><h2>${esc(c[0])}</h2><textarea rows="3" aria-label="${esc(c[0])}">${esc(c[1])}</textarea><button class="btn ghost sm" type="button">Remove</button></section>`).join("")}
+$("tabs").onclick=e=>{if(e.target.tagName=="BUTTON"){role=e.target.textContent;draw()}};
+$("cats").oninput=e=>{D[role][e.target.closest("section").dataset.i][1]=e.target.value;save()};
+$("cats").onclick=e=>{if(e.target.tagName=="BUTTON"){D[role].splice(e.target.parentNode.dataset.i,1);save();draw()}};
+$("add").onclick=()=>{const n=$("nc").value.trim();if(n){D[role].push([n,""]);$("nc").value="";save();draw()}};
+$("md").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([`# Mini-brief: ${role}\n\n`+D[role].map(c=>`## ${c[0]}\n${c[1]}\n`).join("\n")],{type:"text/markdown"}));a.download="mini-brief "+role+".md";a.click()};draw()})();</script>
+</main>
+<script src="shell.js"></script><script src="ai.js"></script>
+</body></html>

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CreatiX – AI Meeting Preparation</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap"><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="compat.css"><link rel="stylesheet" href="polish.css"></head><body>
+<main><a class="back" href="meeting.html" id="back">← Meeting Room</a><h1>AI Meeting Preparation</h1>
+<style>
+.back{display:inline-block;margin-bottom:14px;color:var(--deep);font-weight:600;transition:transform .2s}.back:hover{transform:translateX(-4px)}[dir=rtl] .back:hover{transform:translateX(4px)}
+.ap input,.ap select,.ap textarea{padding:9px;border:1px solid var(--line);border-radius:9px;font:inherit;background:#fff;color:var(--n);width:100%}.ap input[type=checkbox]{width:auto}
+.ap label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:10px}.apg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 16px}
+.step{display:flex;align-items:center;gap:12px;text-align:start;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-weight:600;transition:transform .2s var(--ease),box-shadow .25s,border-color .2s,background .25s}
+.step:hover{transform:translateY(-3px);box-shadow:0 16px 30px -20px rgba(9,35,40,.5)}.step b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#e9f5ee;color:var(--deep);flex:none;transition:background .25s,color .25s}
+.step[aria-selected=true]{background:linear-gradient(135deg,#092328,#12544F);color:#fff;border-color:transparent}.step[aria-selected=true] b{background:#B7E4C7;color:#092328}
+.pane{animation:rise .45s var(--ease) both}.ap .ai-g>*{animation:rise .5s var(--ease) both}.ap .ai-g>*:nth-child(2){animation-delay:.06s}.ap .ai-g>*:nth-child(3){animation-delay:.12s}.ap .ai-g>*:nth-child(4){animation-delay:.18s}.ap .ai-g>*:nth-child(5){animation-delay:.24s}
+@media(max-width:640px){.steps{grid-template-columns:1fr}}
+</style>
+<div class="ap">
+<section class="panel"><div class="apg"><label>Client<select id="cl"><option>Nile Thread</option></select></label><label>Sector<select id="sector"><option>Fashion</option><option>F&amp;B</option><option>E-commerce</option><option>Beauty and wellness</option><option>Real estate</option><option>Health</option><option>Education</option><option>Technology</option><option>Other</option></select></label></div>
+<label>What we know (intake form, website, social media)<textarea id="info" rows="3"></textarea></label>
+<label style="margin:0"><input type="checkbox" id="a2audit"> Client allowed read-only audit access (Shopify, Meta Ads, Google Analytics)</label></section>
+<div class="steps" role="tablist"><button class="step" id="s1" role="tab" type="button" aria-selected="true"><b>1</b>Brand analysis</button><button class="step" id="s2" role="tab" type="button" aria-selected="false"><b>2</b>Meeting questions</button></div>
+<section class="panel pane" id="p1" role="tabpanel"><div class="ai-h"><span class="ai-badge">✨ AI</span><h2>Brand analysis</h2></div><p class="ai-sub">The AI reads the intake, the public website and public social accounts. You confirm.</p><button class="btn primary" id="a2" type="button">Analyse the brand</button><div id="a2out"></div></section>
+<section class="panel pane" id="p2" role="tabpanel" hidden><div class="ai-h"><span class="ai-badge">✨ AI</span><h2>Meeting questions</h2></div><p class="ai-sub">The AI proposes the questions the meeting must answer. Confirm them to send them to the meeting room.</p><button class="btn primary" id="a3" type="button">Suggest the meeting questions</button><div id="a3out"></div></section>
+</div></main>
+<script src="shell.js"></script><script src="ai.js"></script>
+<script>(()=>{if(window.CX&&CX.ar){const t={"AI Meeting Preparation":"تحضير الاجتماع بالذكاء الاصطناعي","← Meeting Room":"→ غرفة الاجتماع","Brand analysis":"تحليل العلامة","Meeting questions":"أسئلة الاجتماع","Analyse the brand":"حلّل العلامة","Suggest the meeting questions":"اقترح أسئلة الاجتماع"};document.querySelectorAll("h1,h2,.back,.step,#a2,#a3").forEach(e=>{const n=[...e.childNodes].find(x=>x.nodeType==3&&t[x.textContent.trim()]);if(n)n.textContent=t[n.textContent.trim()]})}})();</script>
+</body></html>

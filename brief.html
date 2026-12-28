@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CreatiX – Brief & Meeting Minutes</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap"><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="compat.css"><link rel="stylesheet" href="polish.css"></head><body>
+<main><h1>Brief &amp; Meeting Minutes</h1>
+<style>.mb input,.mb select,.mb textarea{padding:9px;border:1px solid var(--line);border-radius:9px;font:inherit;background:#fff;color:var(--n);width:100%}.mb input[type=checkbox]{width:auto}
+.mb .panel{margin-bottom:14px}.mb h2{font-size:17px;margin:0 0 10px}.mb label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:10px}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.tb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.q{border-inline-start:4px solid var(--line);padding:6px 12px;margin-bottom:12px}.q.ok{border-color:var(--vivid)}.miss{background:#fdf0ee!important}
+@media print{.sidebar,.topbar,.no-print{display:none!important}.app,.main-wrap,.content{display:block!important}}</style><div class="mb">
+<div class="tb no-print" style="margin-bottom:14px"><select id="cl" aria-label="Client" style="width:auto"><option>Nile Thread</option></select><button class="btn dark" id="tab" type="button">Show meeting minutes</button><button class="btn ghost" id="pdf" type="button">Download PDF</button><button class="btn primary" id="ap" type="button">Approve</button><a class="btn ghost" id="quote" href="proposals.html" hidden>Create the quote</a></div>
+<p id="status"></p><div id="doc"></div></div>
+<script>(()=>{const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const meets=load("cx-meet"),all=load("cx-brief"),F=["Objective","Audience","Budget","Media split","Deadline","Deliverables","Access"];let M,B,minutes=false;
+const area=(k,label,val,rows=2)=>`<label>${label}<textarea data-k="${k}" rows="${rows}" ${B.approved?"readonly":""} class="${val?"":"miss"}">${esc(val)}</textarea></label>`;
+function draw(){const c=$("cl").value,q=M.qs||[],done=q.filter(x=>x.a),open=q.filter(x=>!x.a),get=(k,d)=>B[k]??d;
+const field=f=>{const x=q.find(x=>x.f==f&&x.a);return{v:get(f,x?.a||""),s:B[f]!=null?"edited by the agency":x?"meeting "+(x.t||"notes"):"missing"}};
+const n=F.filter(f=>field(f).v).length,stars=done.filter(x=>x.star);
+$("status").textContent=`${B.approved?"Approved on "+B.approved:"Draft"}. ${n} of ${F.length} key points filled, ${open.length} questions unanswered.`;
+$("ap").textContent=B.approved?"Reopen to edit":"Approve";$("quote").hidden=!B.approved;$("tab").textContent=minutes?"Show the brief":"Show meeting minutes";
+const summary=done.length?`Meeting with ${c} about their campaign. ${done.map(x=>(x.f||x.q)+": "+x.a).join(". ")}.`:"";
+$("doc").innerHTML=!q.length?`<section class="panel"><h2>No meeting yet for ${esc(c)}</h2><a class="btn primary" href="meeting.html">Prepare the meeting</a></section>`:minutes?
+`<section class="panel"><h2>Meeting minutes: ${esc(c)}</h2><p><b>Date:</b> ${esc(M.date||"not set")}<br><b>Attendees:</b> ${esc(M.att||"not set")}<br><b>Written by:</b> ${esc(M.who)}</p>${area("summary","Summary",get("summary",summary),6)}
+<h2>Discussion</h2>${done.map(x=>`<p><b>${esc(x.q)}</b> <small>${esc(x.t||"")}</small><br>${esc(x.a)}</p>`).join("")||"<p>No answers written.</p>"}${M.notes?`<p><b>Other notes:</b> ${esc(M.notes)}</p>`:""}
+${area("decisions","Decisions taken",get("decisions",""),3)}${area("actions","Next actions (who, what, when)",get("actions",""),3)}<h2>Still to answer</h2><ul>${open.map(x=>`<li>${esc(x.q)}</li>`).join("")||"<li>Nothing.</li>"}</ul></section>`:
+`<section class="panel"><h2>Important points</h2>${stars.length?`<ul>${stars.map(x=>`<li><b>${esc(x.f||x.q)}:</b> ${esc(x.a)}</li>`).join("")}</ul>`:"<p>Tick “Important” on an answer in the meeting room.</p>"}</section>`}
+function pick(){const c=$("cl").value;M=meets[c]||{};B=all[c]??={};draw()}
+$("doc").oninput=e=>{B[e.target.dataset.k]=e.target.value;e.target.classList.toggle("miss",!e.target.value);put("cx-brief",all)};
+$("ap").onclick=()=>{if(!M.qs?.length)return;B.approved=B.approved?"":new Date().toLocaleDateString("en-GB");put("cx-brief",all);draw()};
+$("tab").onclick=()=>{minutes=!minutes;draw()};
+$("pdf").onclick=()=>{const t=[...document.querySelectorAll("#doc textarea")];t.forEach(a=>a.style.height=a.scrollHeight+"px");print()};
+$("cl").onchange=pick;if(meets.last)$("cl").value=meets.last;pick()})();</script>
+</main>
+<script src="shell.js"></script><script src="ai.js"></script>
+</body></html>

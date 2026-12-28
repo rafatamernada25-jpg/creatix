@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CreatiX – Marketing Plan & Content Calendar</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap"><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="compat.css"><link rel="stylesheet" href="polish.css"></head><body>
+<main class="mk"><h1>Marketing Plan &amp; Content Calendar</h1>
+<style>
+.mk .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.mk input,.mk select{padding:8px;border:1px solid var(--line);border-radius:9px;font:inherit;color:var(--n);background:#fff}.bar input,.bar select{width:auto}
+.hero{position:relative;overflow:hidden;border-radius:22px;padding:24px 26px;margin-bottom:22px;color:#fff;background:linear-gradient(125deg,#092328 0%,#0f3f3c 55%,#12544F 100%);animation:rise .6s var(--ease) both}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;filter:blur(2px);pointer-events:none}
+.hero::before{width:260px;height:260px;inset-inline-end:-60px;top:-110px;background:radial-gradient(circle,rgba(183,228,199,.45),transparent 70%);animation:drift 9s ease-in-out infinite}
+.hero::after{width:180px;height:180px;inset-inline-end:160px;bottom:-110px;background:radial-gradient(circle,rgba(139,187,146,.35),transparent 70%);animation:drift 11s ease-in-out infinite reverse}
+.hero h2{color:#fff;font-size:20px;margin:0 0 4px}.hero p{margin:0 0 16px;color:#b9d6cb;max-width:560px}.hero .bar{margin:0;position:relative;z-index:1;justify-content:flex-start}
+.hero select,.hero .btn.ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25)}.hero select option{color:var(--n)}.hero .btn.ghost:hover{background:rgba(255,255,255,.22)!important;border-color:#B7E4C7!important}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.mcard{--d:0s;position:relative;display:flex;align-items:center;gap:14px;min-height:96px;padding:18px 20px;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;
+ animation:rise .6s var(--ease) var(--d) both;transition:transform .3s var(--ease),box-shadow .3s,border-color .3s}
+.mcard::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#e9f5ee,transparent 70%);opacity:0;transition:opacity .3s}
+.mcard:hover,.mcard:focus-visible{transform:translateY(-6px);border-color:var(--sage);box-shadow:0 24px 40px -22px rgba(9,35,40,.45)}.mcard:hover::before{opacity:1}
+.mcard>*{position:relative}.ico{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#2A835F,#8BBB92);color:#fff;font-weight:700;font-size:16px;box-shadow:0 10px 18px -10px rgba(42,131,95,.8);transition:transform .35s var(--ease)}
+.mcard:hover .ico{transform:rotate(-8deg) scale(1.08)}
+.mcard h3{margin:0;font-size:16px;line-height:1.3;flex:1}.arr{font-size:20px;color:var(--go);opacity:.45;transition:transform .3s var(--ease),opacity .3s}.mcard:hover .arr{opacity:1;transform:translateX(5px)}[dir=rtl] .arr{transform:scaleX(-1)}[dir=rtl] .mcard:hover .arr{transform:scaleX(-1) translateX(5px)}
+.mcard.cal{background:linear-gradient(135deg,#092328,#12544F);color:#fff;border-color:transparent}.mcard.cal::before{background:linear-gradient(135deg,rgba(183,228,199,.18),transparent 70%)}.mcard.cal .ico{background:#B7E4C7;color:#092328}.mcard.cal .arr{color:#B7E4C7}
+.mcard.ai{border:1px dashed var(--sage)}.mcard.ai .ico{background:#092328;color:#B7E4C7;font-size:13px;letter-spacing:.04em}
+.add{margin-top:20px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;animation:rise .6s var(--ease) .35s both}
+.pr{display:none}
+@keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(-22px,14px)}}
+@media print{.sidebar,.topbar,.no-print,.hero,.cards,.add{display:none!important}.pr{display:block}.pr h2{margin:14px 0 4px}.pr pre{white-space:pre-wrap;font:inherit;margin:0}.pr table{width:100%;border-collapse:collapse}.pr td,.pr th{border-bottom:1px solid #ccc;padding:4px;text-align:start}}
+</style>
+<section class="hero"><h2 id="who">Campaign plan</h2><p>Pick a card to open its details.</p>
+<div class="bar no-print"><select id="client" aria-label="Client"><option>Nile Thread</option></select> <button class="btn ghost sm" id="pdf" type="button">Download PDF</button> <button class="btn ghost sm" id="csv" type="button">Export calendar (CSV)</button></div></section>
+<div class="cards" id="cards"></div>
+<div class="add no-print"><select id="kind" aria-label="Section type"><option>Target audience</option><option>KPIs</option><option>Budget split</option><option>Competitors</option><option>Offers and promotions</option><option>Influencers</option><option>Custom section</option></select><button class="btn primary sm" id="addSec" type="button">Add section</button></div>
+<div class="pr" id="pr"></div>
+<script src="mkt.js"></script>
+<script>
+(()=>{const $=i=>document.getElementById(i),{esc}=MKT;let D;
+const url=s=>"marketing-detail.html?s="+s;
+function draw(){const c=$("client").value;D=MKT.data(c);$("who").textContent=c+" · Campaign plan";
+ $("cards").innerHTML=D.secs.map((s,i)=>`<a class="mcard" style="--d:${i*.07}s" href="${url(i)}"><span class="ico">${i+1}</span><h3>${esc(s[0]||"Untitled")}</h3><span class="arr" aria-hidden="true">→</span></a>`).join("")
+ +`<a class="mcard cal" style="--d:${D.secs.length*.07}s" href="${url("cal")}"><span class="ico">▦</span><h3>Content calendar</h3><span class="arr" aria-hidden="true">→</span></a>`
+ +`<a class="mcard ai" style="--d:${(D.secs.length+1)*.07}s" href="${url("ai")}"><span class="ico">AI</span><h3>AI marketing plan</h3><span class="arr" aria-hidden="true">→</span></a>`;
+ $("pr").innerHTML=`<h1>${esc(c)}: Marketing plan</h1>`+D.secs.map(s=>`<h2>${esc(s[0])}</h2><pre>${esc(s[1])}</pre>`).join("")+`<h2>Content calendar</h2><table><tr><th>Date</th><th>Title</th><th>Channel</th><th>Format</th><th>Status</th><th>Owner</th></tr>${[...D.posts].sort((a,b)=>a.d.localeCompare(b.d)).map(p=>`<tr><td>${esc(p.d)}</td><td>${esc(p.t)}</td><td>${esc(p.c)}</td><td>${esc(p.m)}</td><td>${esc(p.s)}</td><td>${esc(p.o)}</td></tr>`).join("")}</table>`}
+const start=()=>{const c=MKT.client();if([...$("client").options].some(o=>o.value==c))$("client").value=c;draw()};
+$("client").onchange=()=>{MKT.setClient($("client").value);draw()};
+$("addSec").onclick=()=>{D.secs.push([$("kind").value,""]);MKT.save();location.href=url(D.secs.length-1)};
+$("pdf").onclick=()=>print();
+$("csv").onclick=()=>{const q=v=>`"${String(v).replace(/^[=+@-]/,"'$&").replace(/"/g,'""')}"`;const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+[["Title","Date","Channel","Format","Status","Owner","Notes"],...D.posts.map(p=>[..."tdcmson"].map(k=>p[k]))].map(r=>r.map(q).join(",")).join("\n")],{type:"text/csv"}));a.download=$("client").value+" calendar.csv";a.click()};
+document.addEventListener("cx-ready",start);start()})();
+</script>
+</main>
+<script src="shell.js"></script><script src="ai.js"></script>
+</body></html>

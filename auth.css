@@ -1,0 +1,461 @@
+/* CreatiX – Portail de connexion centré plein écran (login.html) */
+
+@keyframes cxCardIn{
+  from{opacity:0;transform:translateY(26px) scale(.97)}
+  to{opacity:1;transform:none}
+}
+@keyframes cxChevronIn{
+  from{opacity:0;transform:translate(var(--tx,0),var(--ty,0)) scale(.82)}
+  to{opacity:1;transform:none}
+}
+@keyframes cxOrbit{
+  to{transform:translate(-50%,-50%) rotate(360deg)}
+}
+@keyframes cxBreathe{
+  0%,100%{transform:translate(-50%,-50%) scale(1) rotate(var(--rot,0deg))}
+  50%{transform:translate(-50%,-50%) scale(1.035) rotate(var(--rot,0deg))}
+}
+
+/* ---------- CONTENEUR PLEINE PAGE ---------- */
+.cx-auth{
+  position:relative;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  overflow-x:hidden;
+  background:linear-gradient(145deg,#071c20 0%,#0b3233 50%,#12544F 100%);
+  color:#fff;
+}
+
+/* ---------- ARRIÈRE-PLAN ANIMÉ ---------- */
+.cx-bg{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  overflow:hidden;
+  z-index:0;
+}
+
+/* Grille architecturale subtile */
+.cx-grid{
+  position:absolute;
+  inset:0;
+  background-image:
+    linear-gradient(rgba(139,187,146,.055) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(139,187,146,.055) 1px,transparent 1px);
+  background-size:64px 64px;
+  mask-image:radial-gradient(circle at 50% 50%,#000 30%,transparent 78%);
+  -webkit-mask-image:radial-gradient(circle at 50% 50%,#000 30%,transparent 78%);
+}
+
+/* Halo interactif qui suit doucement le curseur */
+.cx-glow{
+  --mx:50%;
+  --my:45%;
+  position:absolute;
+  inset:0;
+  background:radial-gradient(620px circle at var(--mx) var(--my),rgba(42,131,95,.32),transparent 65%);
+  transition:opacity .4s ease;
+}
+.cx-auth[data-role="client"] .cx-glow{
+  background:radial-gradient(620px circle at var(--mx) var(--my),rgba(139,187,146,.28),transparent 65%);
+}
+
+/* Anneau orbital lent derrière la carte */
+.cx-orbit{
+  position:absolute;
+  top:50%;
+  left:50%;
+  width:min(760px,92vw);
+  height:min(760px,92vw);
+  border-radius:50%;
+  border:1px dashed rgba(139,187,146,.16);
+  transform:translate(-50%,-50%);
+  animation:cxOrbit 70s linear infinite;
+}
+
+/* X géant centré derrière la carte de connexion */
+.cx-bg-x{
+  --rot:0deg;
+  position:absolute;
+  top:50%;
+  left:50%;
+  width:min(680px,86vw);
+  height:min(680px,86vw);
+  transform:translate(-50%,-50%) rotate(var(--rot));
+  overflow:visible;
+  opacity:.24;
+  transition:transform .9s cubic-bezier(.16,1,.3,1),opacity .6s ease,filter .6s ease;
+  animation:cxBreathe 9s ease-in-out infinite;
+}
+.cx-auth[data-role="client"] .cx-bg-x{
+  --rot:90deg;
+  opacity:.3;
+}
+.cx-bg-x.verified{
+  opacity:.42;
+  filter:drop-shadow(0 0 40px rgba(139,187,146,.55));
+}
+
+.xp{
+  transform-box:fill-box;
+  transform-origin:center;
+  transition:fill .45s ease,opacity .45s ease;
+  animation:cxChevronIn 1.1s cubic-bezier(.16,1,.3,1) both;
+}
+.xp1{fill:#2A835F;--tx:0px;--ty:-140px;animation-delay:.05s}
+.xp2{fill:#207258;--tx:140px;--ty:0px;animation-delay:.15s}
+.xp3{fill:#165b52;--tx:0px;--ty:140px;animation-delay:.25s}
+.xp4{fill:#8BBB92;--tx:-140px;--ty:0px;animation-delay:.35s}
+
+.cx-bg-x.lit-1 .xp1,
+.cx-bg-x.lit-2 .xp2,
+.cx-bg-x.lit-3 .xp3,
+.cx-bg-x.lit-4 .xp4{
+  fill:#8BBB92;
+}
+
+/* ---------- HEADER FLOTTANT ---------- */
+.cx-top{
+  position:relative;
+  z-index:10;
+  width:min(1180px,calc(100% - 40px));
+  margin-inline:auto;
+  padding-block:22px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+}
+.cx-top .logo{
+  position:static;
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  text-decoration:none;
+  direction:ltr;
+  line-height:1;
+}
+.cx-top .logo-word{
+  font-family:'Montserrat',sans-serif;
+  font-weight:400;
+  font-size:21px;
+  letter-spacing:.14em;
+  color:#fff;
+  display:inline-block;
+  transform:scaleX(1.18);
+  transform-origin:left center;
+  margin-right:16px;
+}
+.cx-top .logo-x{
+  width:21px;
+  height:21px;
+  display:block;
+  color:var(--soft);
+  transition:color .25s ease;
+}
+.cx-top .logo:hover .logo-x{color:#fff}
+
+.cx-top-actions{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.cx-home-link{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:8px 14px;
+  border-radius:999px;
+  font-size:13.5px;
+  font-weight:600;
+  color:#cfe3d6;
+  text-decoration:none;
+  border:1px solid rgba(255,255,255,.16);
+  background:rgba(255,255,255,.04);
+  transition:background .2s,color .2s,border-color .2s;
+}
+.cx-home-link:hover{
+  background:rgba(255,255,255,.12);
+  color:#fff;
+  border-color:rgba(255,255,255,.35);
+}
+[dir="rtl"] .cx-home-link span:first-child{transform:scaleX(-1);display:inline-block}
+
+.cx-top .lang{
+  background:rgba(255,255,255,.06);
+  color:#fff;
+  border-color:rgba(255,255,255,.28);
+}
+.cx-top .lang:hover{background:rgba(255,255,255,.14)}
+
+/* ---------- CARTE CENTRALE ---------- */
+.cx-center{
+  position:relative;
+  z-index:5;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:12px 20px 36px;
+}
+
+.cx-card{
+  width:min(440px,100%);
+  background:rgba(255,255,255,.97);
+  color:var(--n);
+  border-radius:26px;
+  padding:28px 32px 30px;
+  border:1px solid rgba(255,255,255,.65);
+  box-shadow:
+    0 32px 80px -16px rgba(0,0,0,.55),
+    0 0 0 1px rgba(139,187,146,.22);
+  animation:cxCardIn .75s cubic-bezier(.16,1,.3,1) both;
+  transition:box-shadow .45s ease,transform .45s ease;
+}
+.cx-card.is-ready{
+  box-shadow:
+    0 34px 84px -14px rgba(0,0,0,.55),
+    0 0 0 2px var(--vivid),
+    0 0 42px rgba(42,131,95,.45);
+}
+
+/* Barre de progression en 4 segments en haut de la carte */
+.cx-steps-bar{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:6px;
+  margin-bottom:20px;
+}
+.cx-steps-bar span{
+  height:4px;
+  border-radius:999px;
+  background:#e2eee7;
+  transition:background .35s ease,transform .35s ease;
+}
+.cx-steps-bar span.on{
+  background:linear-gradient(90deg,var(--deep),var(--vivid));
+  transform:scaleY(1.2);
+}
+
+/* En-tête de la carte */
+.cx-card-head{
+  text-align:center;
+  margin-bottom:20px;
+}
+.cx-role-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:5px 12px;
+  border-radius:999px;
+  background:#eef6f1;
+  border:1px solid #d5e7dc;
+  color:var(--deep);
+  font-size:12px;
+  font-weight:700;
+  margin-bottom:12px;
+}
+.cx-pulse-dot{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--vivid);
+  box-shadow:0 0 0 4px rgba(42,131,95,.18);
+}
+.cx-card-head h1{
+  font-size:clamp(24px,2.4vw,30px);
+  font-weight:700;
+  color:var(--n);
+  margin:0 0 6px;
+  letter-spacing:-.02em;
+}
+.cx-card-head p{
+  font-size:14.5px;
+  color:#4a666a;
+  margin:0;
+}
+
+/* Sélecteur Agency / Client avec pastille coulissante */
+.au-seg{
+  position:relative;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  padding:4px;
+  border-radius:14px;
+  background:#eef5f1;
+  border:1px solid #dbe9e0;
+  margin-bottom:20px;
+}
+.au-seg-thumb{
+  position:absolute;
+  top:4px;
+  bottom:4px;
+  inset-inline-start:4px;
+  width:calc(50% - 4px);
+  border-radius:10px;
+  background:var(--n);
+  box-shadow:0 6px 16px rgba(9,35,40,.18);
+  transition:transform .35s cubic-bezier(.2,.8,.2,1);
+  pointer-events:none;
+}
+.cx-auth[data-role="client"] .au-seg-thumb{
+  transform:translateX(100%);
+}
+[dir="rtl"] .cx-auth[data-role="client"] .au-seg-thumb{
+  transform:translateX(-100%);
+}
+.au-seg button{
+  position:relative;
+  z-index:2;
+  border:0;
+  background:transparent;
+  padding:10px 12px;
+  font:600 13.5px var(--font,'Montserrat',sans-serif);
+  color:#3d5a5e;
+  cursor:pointer;
+  border-radius:10px;
+  transition:color .25s ease;
+}
+.au-seg button[aria-pressed="true"]{color:#fff}
+
+/* Champs du formulaire */
+.signup-fields[hidden]{display:none}
+.signup-fields{animation:cxCardIn .35s ease both}
+.field{margin-bottom:14px}
+.field label{
+  display:block;
+  font-size:13px;
+  font-weight:600;
+  color:var(--n);
+  margin:0 0 6px;
+}
+.field input{
+  width:100%;
+  box-sizing:border-box;
+  margin:0;
+  padding:11px 14px;
+  border-radius:12px;
+  border:1.5px solid #d5e4dc;
+  background:#fafdfb;
+  font:400 14.5px var(--font,'Montserrat',sans-serif);
+  color:var(--n);
+  transition:border-color .2s,box-shadow .2s,background .2s;
+}
+.field input::placeholder{color:#8fa6a1}
+.field input:focus{
+  outline:none;
+  border-color:var(--vivid);
+  background:#fff;
+  box-shadow:0 0 0 4px rgba(42,131,95,.14);
+}
+
+.pass-wrap{position:relative}
+.pass-wrap input{padding-inline-end:44px}
+.eye-btn{
+  position:absolute;
+  top:50%;
+  inset-inline-end:8px;
+  transform:translateY(-50%);
+  width:32px;height:32px;
+  border:0;
+  border-radius:8px;
+  background:transparent;
+  color:#5b7874;
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+  transition:background .2s,color .2s;
+}
+.eye-btn:hover,.eye-btn.active{background:#e7f2ec;color:var(--n)}
+
+.msg{
+  min-height:20px;
+  font-size:13px;
+  font-weight:600;
+  margin:4px 0 12px;
+  text-align:center;
+}
+
+.submit-btn{
+  width:100%;
+  padding:13px 18px;
+  font-size:15px;
+  font-weight:600;
+  border-radius:12px;
+  background:var(--vivid);
+  border-color:var(--vivid);
+  color:#fff;
+  cursor:pointer;
+  transition:transform .15s,background .2s,box-shadow .2s;
+}
+.submit-btn:hover{
+  background:#237050;
+  border-color:#237050;
+  box-shadow:0 12px 24px rgba(42,131,95,.28);
+}
+.submit-btn:active{transform:translateY(1px)}
+
+.guest-wrap[hidden]{display:none}
+.guest-wrap{margin-top:14px}
+.or{
+  position:relative;
+  text-align:center;
+  margin:14px 0;
+  font-size:12.5px;
+  color:#6c8783;
+}
+.or::before{
+  content:"";
+  position:absolute;
+  inset-inline:0;
+  top:50%;
+  height:1px;
+  background:#e1ede6;
+}
+.or span{
+  position:relative;
+  background:#fff;
+  padding-inline:12px;
+}
+.guest-btn{
+  width:100%;
+  text-align:center;
+  border-radius:12px;
+  padding:11px 16px;
+}
+
+.switch-line{
+  text-align:center;
+  font-size:13.5px;
+  color:#4a666a;
+  margin:18px 0 0;
+}
+.switch-line a{
+  color:var(--vivid);
+  font-weight:700;
+  text-decoration:none;
+}
+.switch-line a:hover{text-decoration:underline}
+
+.cx-bottom-slogan{
+  margin:22px 0 0;
+  font-size:11.5px;
+  font-weight:600;
+  letter-spacing:.26em;
+  color:var(--soft);
+  opacity:.75;
+  text-align:center;
+  direction:ltr;
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media(max-width:520px){
+  .cx-card{padding:24px 20px 26px;border-radius:22px}
+  .cx-home-link span:last-child{display:none}
+}
+
+/* ---------- MOUVEMENT RÉDUIT ---------- */
+@media(prefers-reduced-motion:reduce){
+  .cx-orbit,.cx-bg-x,.xp,.cx-card,.signup-fields{animation:none!important}
+  .cx-bg-x,.au-seg-thumb,.cx-steps-bar span{transition:none}
+}

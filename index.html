@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CreatiX</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap">
+  <link rel="icon" href="assets/logo_creatix.jpeg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="home.css">
+  <script src="creatix.js" defer></script>
+<style>
+/* Animation améliorée : même scénario (4 pièces, fusion, logo) */
+.stage .bigx{width:58%;height:58%}
+.stage .pc{transition:transform 1.1s cubic-bezier(.34,1.4,.5,1),opacity .6s,fill .8s,filter .6s}
+.stage .p1{transform:translate(0,-170px) rotate(-25deg) scale(.6)}
+.stage .p2{transform:translate(170px,0) rotate(25deg) scale(.6)}
+.stage .p3{transform:translate(0,170px) rotate(-25deg) scale(.6)}
+.stage .p4{transform:translate(-170px,0) rotate(25deg) scale(.6)}
+.stage.s1 .p1,.stage.s2 .p2,.stage.s3 .p3,.stage.s4 .p4{transform:none}
+.stage.s1:not(.s2) .p1,.stage.s2:not(.s3) .p2,.stage.s3:not(.s4) .p3,.stage.s4:not(.merge) .p4{filter:drop-shadow(0 0 22px #B7E4C7) brightness(1.25)}
+.stage .stage-ring{animation:spin 24s linear infinite}@keyframes spin{to{rotate:360deg}}
+.stage.merge .bigx{animation:pulse .9s ease-out}@keyframes pulse{45%{scale:1.14;filter:drop-shadow(0 0 55px #B7E4C7)}}
+.stage.merge::after{content:"";position:absolute;inset:22%;border-radius:50%;border:2px solid #8BBB92;animation:wave 1.3s ease-out forwards;pointer-events:none}@keyframes wave{from{transform:scale(.5);opacity:1}to{transform:scale(1.7);opacity:0}}
+.stage.unified .bigx{transform:translateY(-36px) scale(.92)}
+.stage .logo-reveal{inset:auto 0 3% 0}
+.stage.reset,.stage.reset *{transition:none!important}
+@media(prefers-reduced-motion:reduce){.stage .stage-ring,.stage.merge .bigx,.stage.merge::after{animation:none}}
+/* Corrections d'après la capture */
+header .logo{align-items:center;gap:5px}header .logo .logo-word{transform:none;margin-right:0}header .logo .logo-x{width:20px;height:20px}
+.hero.dark .btn.ghost{background:transparent;color:#fff;border-color:#fff9}
+.stage .pillar.pl-1{inset:4% auto auto 2%}.stage .pillar.pl-2{inset:4% 2% auto auto}
+.stage .pillar.pl-3{inset:auto 2% 4% auto}.stage .pillar.pl-4{inset:auto auto 4% 2%}
+.stage .bigx,.stage .stage-ring{position:absolute;top:50%;left:50%;right:auto;bottom:auto;translate:-50% -50%}
+.stage .bigx{width:56%;height:56%}.stage .stage-ring{width:76%;height:76%}
+html{scroll-behavior:smooth}#how,#plans{scroll-margin-top:80px}
+/* Final : X lumineux, puis slogan */
+.stage.merge .pillar{opacity:0}
+.stage.unified .pc,.stage.unified .p4{fill:#B7E4C7;opacity:1}
+.stage.unified .bigx{transform:translateY(-38px);filter:drop-shadow(0 0 30px #8BBB92) drop-shadow(0 0 70px #2A835F)}
+.stage .slogan{color:#fff;font-size:clamp(17px,2vw,23px);line-height:1.3;text-align:center}
+/* Détail des plans */
+#planDlg{border:0;border-radius:22px;padding:0;width:min(560px,94vw);background:#0d3b39;color:#fff;box-shadow:0 40px 90px -20px #000}
+#planDlg::backdrop{background:#092328cc}#planDlg .in{padding:30px 30px 26px;max-height:86vh;overflow:auto}
+#planDlg small{color:#B7E4C7;font-weight:700;letter-spacing:.08em}#planDlg h3{font-size:26px;margin:4px 0 6px}#planDlg p{color:#cfe6dc;margin:0 0 14px}
+#planDlg h4{margin:16px 0 6px;font-size:13px;color:#8BBB92;text-transform:uppercase;letter-spacing:.08em}
+#planDlg ul{margin:0;padding:0;list-style:none}#planDlg li{padding:7px 0 7px 26px;position:relative;border-top:1px solid #ffffff1f;font-size:14px}#planDlg li:before{content:"✓";position:absolute;left:0;color:#B7E4C7;font-weight:700}
+#planDlg li b{display:block;color:#fff}#planDlg li span{color:#bcd9cd;font-size:13px}
+#planDlg .go{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}#planDlg .go a,#planDlg .go button{padding:12px 20px;border-radius:11px;font:inherit;font-weight:600;cursor:pointer;text-align:center}
+#planDlg .go a{background:#B7E4C7;color:#092328;border:0}#planDlg .go button{background:transparent;color:#fff;border:1px solid #ffffff66}
+</style>
+</head>
+<body data-standalone="true" data-page="home">
+
+<!-- Symbole X exact d'origine (4 chevrons imbriqués) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="fx-x" viewBox="226 210 726 728">
+    <path fill="currentColor" d="M280 210H400L588 399L703 286L763 346L588 520ZM952 264V384L763 574L876 688L816 748L641 574ZM589 628L899 938H779L589 748L475 861L415 801ZM226 764V884L535 574L360 402L300 461L414 574Z"/>
+  </symbol>
+</svg>
+
+<header class="top on-dark">
+  <div class="wrap">
+    <a class="logo" href="index.html" aria-label="CreatiX">
+      <span class="logo-word">CREATI</span><svg class="logo-x" viewBox="226 210 726 728" aria-hidden="true"><use href="#fx-x"/></svg>
+    </a>
+    <nav>
+      <a href="#how" data-i18n="nav.how"></a>
+      <a href="#plans" data-i18n="nav.plans"></a>
+    </nav>
+    <button class="lang" type="button"></button>
+    <a class="btn" href="login.html" data-i18n="nav.login"></a>
+    <a class="btn primary" id="toDash" href="dashboard.html">Dashboard</a>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero dark">
+  <div class="wrap">
+    <div class="copy">
+      <h1 data-i18n="hero.h"></h1>
+      <p data-i18n="hero.p"></p>
+      <div class="cta">
+        <a class="btn primary" href="login.html?mode=signup" data-i18n="cta.start"></a>
+        <a class="btn ghost" href="#how" data-i18n="cta.see"></a>
+      </div>
+    </div>
+
+    <!-- HOLDER : LES 4 VOIES QUI FORMENT LE LOGO CREATIX -->
+    <div class="stage" id="stage" aria-label="CreatiX system architecture animation">
+      <div class="stage-ring" aria-hidden="true"></div>
+
+      <!-- Le X d'origine composé des 4 chevrons -->
+      <svg class="bigx" viewBox="226 210 726 728" aria-hidden="true">
+        <path class="pc p1" d="M280 210H400L588 399L703 286L763 346L588 520Z"/>
+        <path class="pc p2" d="M952 264V384L763 574L876 688L816 748L641 574Z"/>
+        <path class="pc p3" d="M589 628L899 938H779L589 748L475 861L415 801Z"/>
+        <path class="pc p4" d="M226 764V884L535 574L360 402L300 461L414 574Z"/>
+      </svg>
+
+      <!-- Les 4 piliers / rôles associés à chaque chevron -->
+      <div class="pillar pl-1">
+        <span class="pl-num">01</span>
+        <div>
+          <strong data-i18n="pil.1t">Client Intake</strong>
+          <small data-i18n="pil.1d">Booking &amp; structured form</small>
+        </div>
+      </div>
+
+      <div class="pillar pl-2">
+        <span class="pl-num">02</span>
+        <div>
+          <strong data-i18n="pil.2t">AI Questions</strong>
+          <small data-i18n="pil.2d">Tailored meeting guide</small>
+        </div>
+      </div>
+
+      <div class="pillar pl-3">
+        <span class="pl-num">03</span>
+        <div>
+          <strong data-i18n="pil.3t">Live Check</strong>
+          <small data-i18n="pil.3d">Real-time answer validation</small>
+        </div>
+      </div>
+
+      <div class="pillar pl-4">
+        <span class="pl-num">04</span>
+        <div>
+          <strong data-i18n="pil.4t">Team Brief</strong>
+          <small data-i18n="pil.4d">Dispatched to every role</small>
+        </div>
+      </div>
+
+      <!-- Signature finale fidèle au logo CREATIX -->
+      <div class="logo-reveal">
+        <div class="lr-brand">
+          <span class="logo-word">CREATI</span><svg class="logo-x" viewBox="226 210 726 728" aria-hidden="true"><use href="#fx-x"/></svg>
+        </div>
+        <b class="slogan" dir="ltr">One platform. Endless Possibilities.</b>
+        <span class="lr-sub" dir="ltr">The all-in-one agency OS</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BANDEAU SLOGAN -->
+<div class="fx-marq" aria-hidden="true">
+  <div class="fx-marq-t">
+    <div class="g">
+      <span>ONE PLATFORM. ENDLESS POSSIBILITIES <svg><use href="#fx-x"/></svg></span>
+      <span>ONE PLATFORM. ENDLESS POSSIBILITIES <svg><use href="#fx-x"/></svg></span>
+      <span>ONE PLATFORM. ENDLESS POSSIBILITIES <svg><use href="#fx-x"/></svg></span>
+      <span>ONE PLATFORM. ENDLESS POSSIBILITIES <svg><use href="#fx-x"/></svg></span>
+    </div>
+    <div class="g">
+      <span>ONE PLATFORM. ENDLESS POSSIBILITIES <svg><use href="#fx-x"/></svg></span>
+      <span>ONE PLATFORM. ENDLESS POSSIBILITIES <svg><use href="#fx-x"/></svg></span>
+      <span>ONE PLATFORM. ENDLESS POSSIBILITIES <svg><use href="#fx-x"/></svg></span>
+      <span>ONE PLATFORM. ENDLESS POSSIBILITIES <svg><use href="#fx-x"/></svg></span>
+    </div>
+  </div>
+</div>
+
+<!-- ÉTAPES -->
+<section id="how" class="fx fx-light">
+  <div class="fx-w">
+    <h2 class="fx-h rv" data-i18n="how.h"></h2>
+    <p class="fx-lead rv" data-i18n="how.p"></p>
+    <ol class="fx-flow">
+      <li class="rv" style="--d:0ms"><strong data-i18n="s1"></strong><span data-i18n="s1d"></span></li>
+      <li class="rv" style="--d:90ms"><strong data-i18n="s2"></strong><span data-i18n="s2d"></span></li>
+      <li class="rv" style="--d:180ms"><strong data-i18n="s3"></strong><span data-i18n="s3d"></span></li>
+      <li class="rv" style="--d:270ms"><strong data-i18n="s4"></strong><span data-i18n="s4d"></span></li>
+      <li class="rv" style="--d:360ms"><strong data-i18n="s5"></strong><span data-i18n="s5d"></span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- AGENCE / CLIENT -->
+<section class="fx fx-mid">
+  <div class="fx-w fx-two">
+    <article class="fx-card fx-dark-card rv">
+      <svg class="fx-wm" aria-hidden="true"><use href="#fx-x"/></svg>
+      <h3 data-i18n="two.h1"></h3>
+      <p data-i18n="two.p1"></p>
+    </article>
+    <article class="fx-card fx-white-card rv" style="--d:120ms">
+      <svg class="fx-wm" aria-hidden="true"><use href="#fx-x"/></svg>
+      <h3 data-i18n="two.h2"></h3>
+      <p data-i18n="two.p2"></p>
+    </article>
+  </div>
+</section>
+
+<!-- PLANS -->
+<section id="plans" class="fx fx-light">
+  <div class="fx-w">
+    <h2 class="fx-h rv" data-i18n="pl.h"></h2>
+    <p class="fx-lead rv" data-i18n="pl.p"></p>
+    <div class="fx-plans">
+      <div class="fx-plan rv" style="--d:0ms"><h3 data-i18n="p1"></h3><ul><li data-i18n="p1a"></li><li data-i18n="p1b"></li><li data-i18n="p1c"></li></ul><a class="btn" href="login.html?mode=signup&plan=1" data-i18n="pl.pick"></a></div>
+      <div class="fx-plan rv" style="--d:90ms"><h3 data-i18n="p2"></h3><ul><li data-i18n="p2a"></li><li data-i18n="p2b"></li><li data-i18n="p2c"></li></ul><a class="btn" href="login.html?mode=signup&plan=2" data-i18n="pl.pick"></a></div>
+      <div class="fx-plan fx-hot rv" style="--d:180ms"><h3 data-i18n="p3"></h3><ul><li data-i18n="p3a"></li><li data-i18n="p3b"></li><li data-i18n="p3c"></li></ul><a class="btn primary" href="login.html?mode=signup&plan=3" data-i18n="pl.pick"></a></div>
+      <div class="fx-plan rv" style="--d:270ms"><h3 data-i18n="p4"></h3><ul><li data-i18n="p4a"></li><li data-i18n="p4b"></li><li data-i18n="p4c"></li></ul><a class="btn" href="login.html?mode=signup&plan=4" data-i18n="pl.pick"></a></div>
+    </div>
+  </div>
+</section>
+
+<!-- BANDEAU FINAL -->
+<section class="fx fx-band">
+  <div class="fx-w">
+    <svg class="fx-wm fx-wm-big" aria-hidden="true"><use href="#fx-x"/></svg>
+    <h2 class="fx-h rv" data-i18n="band.h"></h2>
+    <a class="btn primary rv" style="--d:120ms" href="login.html?mode=signup" data-i18n="cta.start"></a>
+  </div>
+</section>
+
+<footer><div class="wrap" data-i18n="footer"></div></footer>
+
+<script>
+document.documentElement.classList.add('fx-js');
+(function(){
+  var els=document.querySelectorAll('.rv');
+  if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});return;}
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}});
+  },{threshold:.15});
+  els.forEach(function(e){io.observe(e)});
+})();
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const st=document.getElementById('stage'); if(!st) return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){st.className='stage s1 s2 s3 s4 merge unified';return}
+  let timers=[];
+  const steps=[[300,'s1'],[1500,'s2'],[2700,'s3'],[3900,'s4'],[5500,'merge'],[6100,'unified'],[12500,'fadeout']];
+  function play(){
+    timers.forEach(clearTimeout);
+    st.className='stage reset'; void st.offsetWidth; st.className='stage';
+    timers=steps.map(([t,c])=>setTimeout(()=>st.classList.add(c),t));
+    timers.push(setTimeout(play,13300));
+  }
+  st.style.cursor='pointer'; st.title='Click to replay'; st.onclick=play;
+  document.addEventListener('visibilitychange',()=>{document.hidden?timers.forEach(clearTimeout):play()});
+  play();
+});
+</script>
+<script>
+document.querySelectorAll('a[href="#how"],a[href="#plans"]').forEach(a=>a.addEventListener('click',e=>{const t=document.querySelector(a.getAttribute('href'));if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth'});history.replaceState(null,'',a.getAttribute('href'))}}));
+const dash=()=>{document.getElementById('toDash').textContent=document.documentElement.lang=='ar'?'لوحة التحكم':'Dashboard'};
+new MutationObserver(dash).observe(document.documentElement,{attributeFilter:['lang']});dash();
+</script>
+<dialog id="planDlg" aria-labelledby="pdT"><div class="in"><small id="pdN"></small><h3 id="pdT"></h3><p id="pdS"></p><div id="pdL"></div><div class="go"><a id="pdGo" href="#"></a><button type="button" id="pdX">Compare other plans</button></div></div></dialog>
+<script>
+(()=>{const P=[
+["Briefing","Everything you need to turn a first meeting into a clear brief for your team.",[["Booking and intake form","The client books the meeting and tells you what they need, their main goal, their brand brief and their social accounts. No brief? The system asks guiding questions."],["AI brand analysis","Before the meeting, the AI studies the client from the form, the brief and the social accounts."],["Suggested questions","The AI proposes the questions to ask. The meeting leader confirms or adjusts them."],["Live meeting recorder","Questions appear one by one. A red X says what is missing in an answer, a green check shows the answer in one line."],["Minutes and brief","Written automatically after the meeting, then confirmed by your employee."],["Handoff to the team","The brief and minutes reach the assigned people in the built-in work chat and tasks."],["Dashboard, tasks and team","Pipeline overview, tasks by team, mini-briefs by role, and access set person by person."]]],
+["Basic plan","Everything in Briefing, plus a starting point so no project begins from scratch.",[["Basic AI plan","A first marketing plan drafted from the meeting, for your social media manager to adjust."],["Content calendar","A monthly calendar with channel, format, status and owner for each item, editable at any time."],["Sent with the brief","The team receives the brief, the minutes, the plan and the calendar together."]]],
+["Client interface","Everything in Basic plan, plus a client portal so clients can follow the work without asking.",[["Delivery timeline","The client sees each item of the plan with its due date."],["Done and late","A check appears when an item is finished, and an alert when it is late."],["Book and contact","The client books a meeting or writes to your agency from the portal."],["Only their project","Each client sees their own project and nothing else."],["Tasks feed the timeline","When your team finishes a task, the client timeline updates."]]],
+["Full plan","Everything in Client interface, plus a premium service where the client does not need meetings.",[["Full AI marketing plan","Sent after the meeting. Your employee only confirms or adjusts it."],["Upload to the portal","You publish the plan and the calendar to the client portal."],["Remote approval","The client approves or comments in the portal, with no extra meeting."],["Human in control","The AI never sends anything to the client by itself. Your team reviews everything first."]]]];
+const d=document.getElementById("planDlg"),$=i=>document.getElementById(i);
+document.querySelectorAll('a[href*="plan="]').forEach(a=>{const n=+new URL(a.href).searchParams.get("plan");if(!P[n-1])return;
+ a.addEventListener("click",e=>{e.preventDefault();const p=P[n-1];$("pdN").textContent="PLAN "+n;$("pdT").textContent=p[0];$("pdS").textContent=p[1];
+  $("pdL").innerHTML=(n>1?`<h4>Includes everything in ${P[n-2][0]}</h4>`:"")+"<h4>"+(n>1?"New in this plan":"What you get")+"</h4><ul>"+p[2].map(o=>`<li><b>${o[0]}</b><span>${o[1]}</span></li>`).join("")+"</ul>";
+  $("pdGo").href="login.html?mode=signup&plan="+n;$("pdGo").textContent="Create my account with "+p[0];d.showModal()})});
+$("pdX").onclick=()=>d.close();d.addEventListener("click",e=>{if(e.target==d)d.close()});
+})();
+</script>
+</body>
+</html>

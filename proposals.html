@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CreatiX – Proposals & Quotes</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap"><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="compat.css"><link rel="stylesheet" href="polish.css"></head><body>
+<main><h1>Proposals &amp; Quotes</h1>
+
+<style>
+.pq{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}@media(max-width:1000px){.pq{grid-template-columns:1fr}}
+.pq .panel{margin-bottom:14px}.pq h2{font-size:17px;margin:0 0 10px}.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pq label{font-size:12.5px;color:var(--muted);display:block}.pq input,.pq select,.pq textarea{width:100%;padding:9px;border:1px solid var(--line);border-radius:9px;font:inherit;color:var(--n);background:#fff}
+.ln{display:grid;grid-template-columns:1fr 60px 90px 34px;gap:6px;margin-bottom:6px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#doc{--c:#12544F;background:#fff;color:#14262a;border-top:12px solid var(--c);padding:26px;box-shadow:0 20px 50px -28px #092328;font-size:13px;overflow-wrap:anywhere}
+#doc header{display:flex;justify-content:space-between;gap:12px}#doc img{max-height:56px;max-width:160px}#doc h3{color:var(--c);margin:0;font-size:24px}
+#doc table{width:100%;border-collapse:collapse;margin:18px 0}#doc th{background:var(--c);color:#fff;text-align:start}#doc th,#doc td{padding:8px;border-bottom:1px solid #ddd}#doc td+td,#doc th+th{text-align:end}#doc tfoot tr:last-child{font-weight:700;font-size:16px;color:var(--c)}
+.tk{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:10px 0;font-size:12px;text-align:center}.steps span{border-top:5px solid var(--line);padding-top:4px}.steps .on{border-color:var(--vivid);font-weight:700}
+#warn{color:#a33b20;font-weight:600}
+@media print{body{background:#fff}.sidebar,.topbar,.no-print,main>div:not(.pq){display:none!important}.app,.main-wrap,.content,.pq{display:block!important;padding:0;margin:0}#doc{box-shadow:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+<div class="pq">
+<div class="no-print">
+<section class="panel"><h2>1. Your agency style</h2><div class="g">
+<label>Agency name<input id="agency" value="Nabta Studio"></label><label>Brand color<input id="color" type="color" value="#12544f"></label>
+<label>Logo (image)<input id="logoFile" type="file" accept="image/*"></label><label>Agency email<input id="mail" value="hello@nabta.example"></label></div></section>
+<section class="panel"><h2>2. Client and document</h2><div class="g">
+<label>Document<select id="type"><option>Quote</option><option>Invoice</option></select></label><label>Number<input id="num" value="Q-2026-014"></label>
+<label>Client<input id="client" value="Nile Thread"></label><label>Client email<input id="cmail" type="email" value="hana@nilethread.example"></label>
+<label>Valid until / due date<input id="due" type="date" value="2026-12-31"></label><label>Client total budget (EGP)<input id="budget" type="number" value="30000"></label></div>
+<label>Project summary and scope<textarea id="scope" rows="3">Ramadan launch: grow online sales with paid social and short videos.</textarea></label></section>
+<section class="panel"><h2>3. Services and prices</h2><div id="lines"></div>
+<div class="acts"><select id="cat" style="width:auto" aria-label="Add a service"><option value="">Add from your price list…</option></select><button class="btn ghost sm" id="custom" type="button">Add custom line</button></div>
+<div class="g" style="margin-top:10px"><label>Discount (%)<input id="disc" type="number" min="0" max="100" value="0"></label><label>VAT on fees (%)<input id="vat" type="number" min="0" value="14"></label><label>Client media budget (EGP)<input id="media" type="number" min="0" value="20000"></label></div>
+<label>Payment terms and notes<textarea id="terms" rows="2">50% on signature, 50% at delivery.</textarea></label><p id="warn" role="alert"></p></section>
+</div>
+<div><div id="doc"></div>
+<div class="acts no-print"><button class="btn primary" id="pdf" type="button">Download PDF</button><button class="btn dark approve-q-btn" id="send" type="button">Send to client</button></div>
+<p class="no-print" style="font-size:12.5px">Download PDF opens the print window: choose “Save as PDF”. Send opens your email; attach the PDF there.</p></div>
+</div>
+<div><section class="panel" style="margin-top:18px"><h2>Follow your documents</h2><p>Each one moves through four steps. Press the button when the step really happens.</p><div id="track"></div></section></div>
+<script>
+(()=>{const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const price=[["Shopify and tracking audit",2500],["Paid social management (month)",3500],["Reel",600],["Photo shoot (day)",4000],["Content calendar (month)",2000]];
+let lines=[[price[0][0],1,2500],[price[1][0],1,3500],[price[2][0],4,600]],docs=load("cx-docs",[]),logo=load("cx-logo",""),total=0;
+const brand=load("cx-brand",{});for(const k in brand)$(k).value=brand[k];
+price.forEach((p,i)=>$("cat").add(new Option(p[0]+" – "+p[1]+" EGP",i)));
+const fmt=n=>Math.round(n).toLocaleString("en")+" EGP",v=i=>esc($(i).value),num=i=>Math.max(0,+$(i).value||0);
+function rows(){$("lines").innerHTML=lines.map((l,i)=>`<div class="ln" data-i="${i}"><input aria-label="Service" data-k="0" value="${esc(l[0])}"><input aria-label="Quantity" data-k="1" type="number" min="0" value="${l[1]}"><input aria-label="Unit price" data-k="2" type="number" min="0" value="${l[2]}"><button class="btn ghost sm" type="button" aria-label="Remove line">✕</button></div>`).join("");draw()}
+function draw(){const sub=lines.reduce((a,l)=>a+l[1]*l[2],0),d=sub*Math.min(100,num("disc"))/100,t=(sub-d)*num("vat")/100,m=num("media");total=sub-d+t+m;
+$("doc").style.setProperty("--c",$("color").value);const row=(a,b)=>`<tr><td colspan="3">${a}</td><td>${b}</td></tr>`;
+$("doc").innerHTML=`<header><div>${logo?`<img src="${esc(logo)}" alt="Agency logo">`:""}<br><b>${v("agency")}</b><br>${v("mail")}</div><div style="text-align:end"><h3>${v("type")}</h3>${v("num")}<br>${$("type").value=="Quote"?"Valid until":"Due"}: ${v("due")}</div></header><p><b>For:</b> ${v("client")}<br>${v("cmail")}</p><p>${v("scope")}</p>
+<table><thead><tr><th>Service</th><th>Qty</th><th>Price</th><th>Amount</th></tr></thead><tbody>${lines.map(l=>`<tr><td>${esc(l[0])}</td><td>${l[1]}</td><td>${fmt(l[2])}</td><td>${fmt(l[1]*l[2])}</td></tr>`).join("")}</tbody><tfoot>${row("Agency fees",fmt(sub))}${d?row("Discount","-"+fmt(d)):""}${row("VAT",fmt(t))}${row("Client media budget (no VAT added)",fmt(m))}${row("Total",fmt(total))}</tfoot></table><p>${v("terms")}</p><p style="margin-top:30px">Client name and signature: ______________________</p>`;
+const b=num("budget");$("warn").textContent=b&&total>b?`Over the client budget by ${fmt(total-b)}.`:"";
+save("cx-brand",{agency:$("agency").value,color:$("color").value,mail:$("mail").value})}
+const steps=["Draft","Sent","Seen by client","Approved"],next=["Mark as sent","Client has seen it","Client approved"];
+function track(){$("track").innerHTML=docs.map((x,i)=>`<div class="tk"><b>${esc(x.num)} · ${esc(x.client)}</b> — ${fmt(x.total)}<div class="steps">${steps.map((s,j)=>`<span class="${j<=x.step?"on":""}">${s}</span>`).join("")}</div>${x.step<3?`<button class="btn sm primary approve-q-btn" data-i="${i}" type="button">${next[x.step]}</button>`:`<a class="btn sm ghost" href="tasks.html">Approved: start the kickoff</a>`}</div>`).join("")||"<p>Nothing yet. Download or send a document and it appears here.</p>"}
+function keep(step){const n=$("num").value,old=docs.find(x=>x.num==n);if(old){old.client=$("client").value;old.total=total;old.step=Math.max(old.step,step)}else docs.unshift({num:n,client:$("client").value,total,step});save("cx-docs",docs);track()}
+document.querySelector(".pq").addEventListener("input",e=>{const r=e.target.closest(".ln");if(r){const k=+e.target.dataset.k;lines[r.dataset.i][k]=k?Math.max(0,+e.target.value||0):e.target.value}draw()});
+$("lines").onclick=e=>{const b=e.target.closest("button");if(b){lines.splice(b.parentNode.dataset.i,1);rows()}};
+$("cat").onchange=e=>{const p=price[e.target.value];if(p){lines.push([p[0],1,p[1]]);rows()}e.target.value=""};
+$("custom").onclick=()=>{lines.push(["New service",1,0]);rows()};
+$("logoFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{logo=r.result;save("cx-logo",logo);draw()};r.readAsDataURL(f)};
+$("pdf").onclick=()=>{keep(0);print()};
+$("send").onclick=()=>{if(!$("cmail").checkValidity()||!$("cmail").value)return $("cmail").reportValidity();keep(0);location.href=`mailto:${encodeURIComponent($("cmail").value)}?subject=${encodeURIComponent($("type").value+" "+$("num").value+" from "+$("agency").value)}&body=${encodeURIComponent("Hello,\n\nPlease find attached our "+$("type").value.toLowerCase()+". Total: "+fmt(total)+".\n\n"+$("agency").value)}`};
+$("track").onclick=e=>{const b=e.target.closest("button");if(b){docs[b.dataset.i].step++;save("cx-docs",docs);track()}};
+rows();track()})();
+</script>
+
+</main>
+<script src="shell.js"></script><script src="ai.js"></script>
+</body></html>
